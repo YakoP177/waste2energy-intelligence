@@ -1,107 +1,111 @@
 import { useState } from "react";
-import { MapContainer, TileLayer, CircleMarker, Polyline, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Polyline, Popup, Tooltip, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
+import ScenarioReport from "./ScenarioReport.jsx";
+import LiveTruck from "./LiveTruck.jsx";
 
 const initialRecords = [
-  { id: 1, type: "เศษอาหาร", category: "อินทรีย์", weight: 42, date: "วันนี้" },
-  { id: 2, type: "พลาสติก", category: "รีไซเคิล", weight: 28, date: "วันนี้" },
-  { id: 3, type: "กระดาษ", category: "รีไซเคิล", weight: 19, date: "วันนี้" },
-  { id: 4, type: "ใบไม้และกิ่งไม้", category: "อินทรีย์", weight: 35, date: "วันนี้" },
+  { id: 1, type: "Food waste", category: "Organic", weight: 42, date: "Today" },
+  { id: 2, type: "Plastic", category: "Recyclable", weight: 28, date: "Today" },
+  { id: 3, type: "Paper", category: "Recyclable", weight: 19, date: "Today" },
+  { id: 4, type: "Leaves and branches", category: "Organic", weight: 35, date: "Today" },
 ];
 
 const demoTrucks = [
   {
     id: "HCM-01",
-    city: "เขต 1",
-    destination: "โรงเผาขยะตัวอย่าง",
-    waste: "ขยะทั่วไป",
+    city: "District 1",
+    destination: "Sample incineration plant",
+    waste: "General waste",
     weight: 3200,
     distanceKm: 18,
     speedKmh: 30,
-    status: "กำลังเดินทาง",
+    status: "In transit",
     position: [10.7769, 106.7009],
   },
   {
     id: "HCM-02",
-    city: "เขต 7",
-    destination: "โรงเผาขยะตัวอย่าง",
-    waste: "ขยะอินทรีย์",
+    city: "District 7",
+    destination: "Sample incineration plant",
+    waste: "Organic waste",
     weight: 2450,
     distanceKm: 11,
     speedKmh: 25,
-    status: "กำลังเดินทาง",
+    status: "In transit",
     position: [10.7376, 106.7218],
   },
   {
     id: "HCM-03",
-    city: "เมืองถูดึ๊ก",
-    destination: "โรงเผาขยะตัวอย่าง",
-    waste: "ขยะผสม",
+    city: "Thu Duc City",
+    destination: "Sample incineration plant",
+    waste: "Mixed waste",
     weight: 4100,
     distanceKm: 27,
     speedKmh: 35,
-    status: "กำลังเดินทาง",
+    status: "In transit",
     position: [10.8231, 106.6297],
   },
   {
     id: "HCM-04",
-    city: "เขต 5",
-    destination: "โรงเผาขยะตัวอย่าง",
-    waste: "ขยะรีไซเคิล",
+    city: "District 5",
+    destination: "Sample incineration plant",
+    waste: "Recyclable waste",
     weight: 1800,
     distanceKm: 0,
     speedKmh: 25,
-    status: "ถึงโรงงานแล้ว",
+    status: "Arrived",
     position: [10.7540, 106.6630],
   },
 ];
 const wasteSources = [
-  { id: "D1", name: "เขต 1", wasteTons: 32, position: [10.7769, 106.7009] },
-  { id: "D7", name: "เขต 7", wasteTons: 24.5, position: [10.7376, 106.7218] },
-  { id: "TD", name: "เมืองถูดึ๊ก", wasteTons: 41, position: [10.8231, 106.6297] },
-  { id: "D5", name: "เขต 5", wasteTons: 18, position: [10.7540, 106.6630] },
+  { id: "D1", name: "District 1", wasteTons: 32, position: [10.7769, 106.7009] },
+  { id: "D7", name: "District 7", wasteTons: 24.5, position: [10.7376, 106.7218] },
+  { id: "TD", name: "Thu Duc City", wasteTons: 41, position: [10.8231, 106.6297] },
+  { id: "D5", name: "District 5", wasteTons: 18, position: [10.7540, 106.6630] },
 ];
 
 const facilityCandidates = [
-  { id: "A", name: "ตัวเลือก A", position: [10.7000, 106.6500] },
-  { id: "B", name: "ตัวเลือก B", position: [10.7800, 106.6800] },
-  { id: "C", name: "ตัวเลือก C", position: [10.7400, 106.6100] },
+  { id: "A", name: "Option A", position: [10.7000, 106.6500] },
+  { id: "B", name: "Option B", position: [10.7800, 106.6800] },
+  { id: "C", name: "Option C", position: [10.7400, 106.6100] },
 ];
 const menuItems = [
-  { id: "dashboard", label: "ภาพรวม", icon: "▦" },
-  { id: "assessment", label: "ประเมินขยะ", icon: "♧" },
-  { id: "optimization", label: "วิเคราะห์การผลิต", icon: "⚙" },
-  { id: "production", label: "ผลการผลิต", icon: "▤" },
-  { id: "reports", label: "รายงาน", icon: "▧" },
-  { id: "tracking", label: "ติดตามรถขนขยะ", icon: "🚚" },
-  { id: "locationOptimization", label: "วิเคราะห์ตำแหน่งโรงงาน", icon: "📍" },
+  { id: "dashboard", label: "Overview", icon: "▦" },
+  { id: "assessment", label: "Waste assessment", icon: "♧" },
+  { id: "optimization", label: "Utilization analysis", icon: "⚙" },
+  { id: "production", label: "Production results", icon: "▤" },
+  { id: "reports", label: "Reports", icon: "▧" },
+  { id: "tracking", label: "Truck tracking", icon: "🚚" },
+  { id: "locationOptimization", label: "Facility location", icon: "📍" },
 ];
 
 function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [records, setRecords] = useState(initialRecords);
-  const [wasteType, setWasteType] = useState("เศษอาหาร");
+  const [wasteType, setWasteType] = useState("Food waste");
   const [weight, setWeight] = useState("");
   const [notice, setNotice] = useState("");
   const [selectedTruckId, setSelectedTruckId] = useState(null);
+  const [candidates, setCandidates] = useState(facilityCandidates);
+  const [roadFactor, setRoadFactor] = useState(1.3);
 
   const totalWaste = records.reduce((sum, item) => sum + item.weight, 0);
   const organicWaste = records
-    .filter((item) => item.category === "อินทรีย์")
+    .filter((item) => item.category === "Organic")
     .reduce((sum, item) => sum + item.weight, 0);
 
   function addRecord(event) {
     event.preventDefault();
 
     if (!weight || Number(weight) <= 0) {
-      setNotice("กรุณากรอกน้ำหนักให้มากกว่า 0");
+      setNotice("Enter a weight greater than 0");
       return;
     }
 
-    const category = ["เศษอาหาร", "ใบไม้และกิ่งไม้"].includes(wasteType)
-      ? "อินทรีย์"
-      : "รีไซเคิล";
+    const category = ["Food waste", "Leaves and branches"].includes(wasteType)
+      ? "Organic"
+      : "Recyclable";
 
     setRecords([
       ...records,
@@ -110,12 +114,12 @@ function App() {
         type: wasteType,
         category,
         weight: Number(weight),
-        date: "วันนี้",
+        date: "Today",
       },
     ]);
 
     setWeight("");
-    setNotice("เพิ่มข้อมูลขยะเรียบร้อยแล้ว");
+    setNotice("Waste record added");
   }
 
   function renderDashboard() {
@@ -124,40 +128,40 @@ function App() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">OVERVIEW</p>
-            <h1>ภาพรวมการจัดการขยะ</h1>
+            <h1>Waste management overview</h1>
             <p className="subheading">
-              สรุปข้อมูลขยะและศักยภาพการนำกลับมาใช้ประโยชน์
+              Summary of waste data and recovery potential
             </p>
           </div>
-          <span className="date-chip">ข้อมูลจำลอง · วันนี้</span>
+          <span className="date-chip">Simulated data · Today</span>
         </div>
 
         <div className="metric-grid">
           <MetricCard
-            label="ขยะทั้งหมด"
+            label="Total waste"
             value={`${totalWaste} kg`}
-            detail="ปริมาณขยะที่บันทึก"
+            detail="Recorded waste quantity"
             icon="♻"
             color="green"
           />
           <MetricCard
-            label="ขยะอินทรีย์"
+            label="Organic waste"
             value={`${organicWaste} kg`}
-            detail={`${totalWaste ? Math.round((organicWaste / totalWaste) * 100) : 0}% ของขยะทั้งหมด`}
+            detail={`${totalWaste ? Math.round((organicWaste / totalWaste) * 100) : 0}% of total waste`}
             icon="❋"
             color="orange"
           />
           <MetricCard
-            label="คาดการณ์ขยะ"
+            label="Waste forecast"
             value="168 kg"
-            detail="ตัวอย่างการคาดการณ์วันถัดไป"
+            detail="Sample next-day forecast"
             icon="⌁"
             color="blue"
           />
           <MetricCard
-            label="ศักยภาพพลังงาน"
+            label="Energy potential"
             value="42 kWh"
-            detail="ค่าประมาณเพื่อการสาธิต"
+            detail="Estimate for demonstration"
             icon="ϟ"
             color="purple"
           />
@@ -167,16 +171,16 @@ function App() {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>องค์ประกอบขยะ</h2>
-                <p>สัดส่วนจากข้อมูลที่บันทึกในระบบ</p>
+                <h2>Waste composition</h2>
+                <p>Share based on records in the system</p>
               </div>
-              <span className="panel-tag">จำลอง</span>
+              <span className="panel-tag">Simulated</span>
             </div>
 
             <div className="composition">
               <div className="composition-row">
                 <div className="composition-label">
-                  <span className="dot green-dot" /> ขยะอินทรีย์
+                  <span className="dot green-dot" /> Organic waste
                   <strong>{organicWaste} kg</strong>
                 </div>
                 <div className="bar-track">
@@ -188,7 +192,7 @@ function App() {
               </div>
               <div className="composition-row">
                 <div className="composition-label">
-                  <span className="dot blue-dot" /> ขยะรีไซเคิล
+                  <span className="dot blue-dot" /> Recyclable waste
                   <strong>{totalWaste - organicWaste} kg</strong>
                 </div>
                 <div className="bar-track">
@@ -203,10 +207,10 @@ function App() {
             <div className="insight-box">
               <span className="insight-icon">✦</span>
               <div>
-                <strong>AI Insight · ตัวอย่าง</strong>
+                <strong>AI Insight · Sample</strong>
                 <p>
-                  ขยะอินทรีย์สามารถนำไปประเมินศักยภาพการผลิตพลังงานหรือวัสดุปรับปรุงดินได้
-                  ควรตรวจสอบความชื้นและสิ่งปนเปื้อนก่อนเลือกแนวทาง
+                  Organic waste can be assessed for energy or soil amendment production.
+                  Check moisture and contamination before choosing a pathway.
                 </p>
               </div>
             </div>
@@ -215,11 +219,11 @@ function App() {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>รายการขยะล่าสุด</h2>
-                <p>ข้อมูลที่บันทึกในต้นแบบ</p>
+                <h2>Latest waste records</h2>
+                <p>Data recorded in the prototype</p>
               </div>
               <button className="text-button" onClick={() => setActivePage("assessment")}>
-                เพิ่มข้อมูล ＋
+                Add data ＋
               </button>
             </div>
 
@@ -247,43 +251,43 @@ function App() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">WASTE ASSESSMENT</p>
-            <h1>ประเมินและบันทึกขยะ</h1>
-            <p className="subheading">เพิ่มข้อมูลขยะเพื่อใช้ในการวิเคราะห์</p>
+            <h1>Assess and record waste</h1>
+            <p className="subheading">Add waste data for analysis</p>
           </div>
         </div>
 
         <section className="panel form-panel">
-          <h2>บันทึกข้อมูลขยะ</h2>
+          <h2>Record waste data</h2>
           <p className="panel-description">
-            ส่วนนี้เป็นการบันทึกข้อมูลตัวอย่าง ยังไม่ได้เชื่อมต่อระบบจำแนกภาพ AI
+            This records sample data only. AI image classification is not connected yet. AI
           </p>
 
           <form onSubmit={addRecord} className="waste-form">
             <label>
-              ประเภทขยะ
+              Waste type
               <select value={wasteType} onChange={(event) => setWasteType(event.target.value)}>
-                <option>เศษอาหาร</option>
-                <option>ใบไม้และกิ่งไม้</option>
-                <option>พลาสติก</option>
-                <option>กระดาษ</option>
-                <option>ขยะทั่วไป</option>
-                <option>ขยะอื่น ๆ</option>
+                <option>Food waste</option>
+                <option>Leaves and branches</option>
+                <option>Plastic</option>
+                <option>Paper</option>
+                <option>General waste</option>
+                <option>Other waste</option>
               </select>
             </label>
 
             <label>
-              น้ำหนัก (กิโลกรัม)
+              Weight (kg)
               <input
                 type="number"
                 min="0.1"
                 step="0.1"
-                placeholder="เช่น 12.5"
+                placeholder="e.g. 12.5"
                 value={weight}
                 onChange={(event) => setWeight(event.target.value)}
               />
             </label>
 
-            <button className="primary-button" type="submit">บันทึกข้อมูล</button>
+            <button className="primary-button" type="submit">Save record</button>
             {notice && <p className="form-notice">{notice}</p>}
           </form>
         </section>
@@ -297,43 +301,43 @@ function App() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">ANALYSIS</p>
-            <h1>วิเคราะห์แนวทางการใช้ประโยชน์</h1>
-            <p className="subheading">ตัวอย่างแนวทางประเมินวัตถุดิบและข้อจำกัด</p>
+            <h1>Utilization pathway analysis</h1>
+            <p className="subheading">Sample approach to assessing feedstock and constraints</p>
           </div>
         </div>
 
         <div className="content-grid">
           <section className="panel">
-            <h2>วัตถุดิบที่มีข้อมูล</h2>
-            <p className="panel-description">ระบบใช้รายการที่บันทึกไว้เป็นข้อมูลตั้งต้น</p>
+            <h2>Available feedstock</h2>
+            <p className="panel-description">The system uses saved records as input</p>
             <div className="simple-stat">
-              <span>ขยะอินทรีย์</span>
+              <span>Organic waste</span>
               <strong>{organicWaste} kg</strong>
             </div>
             <div className="simple-stat">
-              <span>ขยะทั้งหมด</span>
+              <span>Total waste</span>
               <strong>{totalWaste} kg</strong>
             </div>
           </section>
 
           <section className="panel">
-            <h2>ข้อเสนอเบื้องต้น</h2>
+            <h2>Initial suggestions</h2>
             <div className="recommendation">
               <span className="recommendation-mark">01</span>
               <div>
-                <strong>ตรวจสอบคุณสมบัติวัตถุดิบ</strong>
-                <p>ควรวัดความชื้น สิ่งปนเปื้อน และองค์ประกอบก่อนเลือกกระบวนการ</p>
+                <strong>Check feedstock properties</strong>
+                <p>Measure moisture, contamination and composition before choosing a process</p>
               </div>
             </div>
             <div className="recommendation">
               <span className="recommendation-mark">02</span>
               <div>
-                <strong>เลือกแนวทางให้เหมาะกับชนิดขยะ</strong>
-                <p>ขยะต่างประเภทอาจเหมาะกับการรีไซเคิล ผลิตเชื้อเพลิง หรือการจัดการรูปแบบอื่น</p>
+                <strong>Match the pathway to the waste type</strong>
+                <p>Different wastes may suit recycling, fuel production or other treatment</p>
               </div>
             </div>
             <p className="disclaimer">
-              ผลลัพธ์ส่วนนี้เป็นแนวทางจำลอง ไม่ใช่ผลการคำนวณหรือคำแนะนำจาก AI ที่ผ่านการทดสอบ
+              These are illustrative suggestions, not calculations or tested AI advice
             </p>
           </section>
         </div>
@@ -347,16 +351,16 @@ function App() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">PRODUCTION & EVALUATION</p>
-            <h1>ผลการผลิตและประเมินผล</h1>
-            <p className="subheading">พื้นที่สำหรับบันทึกผลทดลองจริงในขั้นตอนถัดไป</p>
+            <h1>Production results and evaluation</h1>
+            <p className="subheading">Space for recording real trial results in the next phase</p>
           </div>
         </div>
 
         <section className="panel">
           <div className="empty-state">
             <div className="empty-icon">▤</div>
-            <h2>ยังไม่มีผลการทดลอง</h2>
-            <p>เมื่อมีข้อมูลการผลิตและผลตรวจวัด สามารถเพิ่มข้อมูลเพื่อเปรียบเทียบกับค่าที่คาดการณ์ได้</p>
+            <h2>No trial results yet</h2>
+            <p>Once production and measurement data exist, add them to compare with forecasts</p>
           </div>
         </section>
       </>
@@ -369,23 +373,23 @@ function App() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">REPORTS</p>
-            <h1>รายงานสรุป</h1>
-            <p className="subheading">สรุปข้อมูลที่บันทึกไว้ในต้นแบบ</p>
+            <h1>Summary report</h1>
+            <p className="subheading">Summary of data recorded in the prototype</p>
           </div>
         </div>
 
         <section className="panel">
           <div className="report-summary">
             <div>
-              <span>จำนวนรายการ</span>
+              <span>Number of records</span>
               <strong>{records.length}</strong>
             </div>
             <div>
-              <span>น้ำหนักรวม</span>
+              <span>Total weight</span>
               <strong>{totalWaste} kg</strong>
             </div>
             <div>
-              <span>ขยะอินทรีย์</span>
+              <span>Organic waste</span>
               <strong>{organicWaste} kg</strong>
             </div>
           </div>
@@ -394,10 +398,10 @@ function App() {
             <table>
               <thead>
                 <tr>
-                  <th>ประเภทขยะ</th>
-                  <th>หมวดหมู่</th>
-                  <th>น้ำหนัก</th>
-                  <th>วันที่</th>
+                  <th>Waste type</th>
+                  <th>Category</th>
+                  <th>Weight</th>
+                  <th>Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -414,6 +418,8 @@ function App() {
           </div>
 
         </section>
+
+        <ScenarioReport />
       </>
     );
   }
@@ -436,7 +442,7 @@ function App() {
     return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
 
-  const results = facilityCandidates
+  const results = candidates
     .map((candidate) => {
       const totalTonneKm = wasteSources.reduce((sum, source) => {
         const distance = calculateDistanceKm(
@@ -444,7 +450,7 @@ function App() {
           candidate.position
         );
 
-        return sum + source.wasteTons * distance;
+        return sum + source.wasteTons * distance * roadFactor;
       }, 0);
 
       return { ...candidate, totalTonneKm };
@@ -458,23 +464,27 @@ function App() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">FACILITY LOCATION ANALYSIS</p>
-          <h1>วิเคราะห์ตำแหน่งโรงงาน</h1>
+          <h1>Facility location analysis</h1>
           <p className="subheading">
-            เปรียบเทียบตำแหน่งตัวอย่างจากปริมาณขยะและระยะทางขนส่ง
+            Compare sample sites by waste quantity and transport distance
           </p>
         </div>
-        <span className="date-chip">ข้อมูลจำลอง</span>
+        <span className="date-chip">Simulated data</span>
       </div>
 
       <section className="panel">
-        <h2>ผลเปรียบเทียบตำแหน่ง</h2>
+        <h2>Site comparison</h2>
+        <label>Road factor{" "}
+          <input type="number" min="1" step="0.1" value={roadFactor}
+            onChange={(e) => setRoadFactor(Math.max(1, Number(e.target.value)))} />
+        </label>
         <p className="panel-description">
-          ใช้ตัวชี้วัดตัน·กิโลเมตรรวม (ตัน × ระยะทาง) ค่ายิ่งต่ำ
-          ภาระขนส่งในแบบจำลองยิ่งน้อย
+          Ranked by total tonne-km (tonnes × distance). A lower value
+          means less transport work in this model
         </p>
 
         <div className="simple-stat">
-          <span>ตำแหน่งที่ได้คะแนนดีที่สุดในชุดข้อมูลนี้</span>
+          <span>Best-ranked site in this dataset</span>
           <strong>{bestCandidate.name}</strong>
         </div>
 
@@ -482,9 +492,9 @@ function App() {
           <table>
             <thead>
               <tr>
-                <th>อันดับ</th>
-                <th>ตำแหน่ง</th>
-                <th>ตัน·กิโลเมตรรวม</th>
+                <th>Rank</th>
+                <th>Site</th>
+                <th>Total tonne-km</th>
               </tr>
             </thead>
             <tbody>
@@ -501,9 +511,9 @@ function App() {
       </section>
 
       <section className="panel" style={{ marginTop: 20 }}>
-        <h2>แผนที่ตำแหน่งตัวเลือก</h2>
+        <h2>Candidate site map</h2>
         <p className="panel-description">
-          หมุดสีเขียวคือแหล่งขยะ หมุดสีแดงคือตำแหน่งโรงงานที่นำมาเปรียบเทียบ
+          Green markers are waste sources. Red markers are candidate facility sites. Click the map to add a site.
         </p>
 
         <MapContainer
@@ -511,6 +521,10 @@ function App() {
           zoom={11}
           className="truck-map"
         >
+          <AddSite onAdd={(position) => setCandidates((list) => [
+            ...list,
+            { id: `C${list.length + 1}`, name: `Candidate ${list.length + 1}`, position },
+          ])} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -530,12 +544,12 @@ function App() {
               <Popup>
                 {source.name}
                 <br />
-                ขยะจำลอง {source.wasteTons} ตัน
+                Simulated waste: {source.wasteTons} t
               </Popup>
             </CircleMarker>
           ))}
 
-          {results.map((candidate) => (
+          {results.map((candidate, index) => (
             <CircleMarker
               key={candidate.id}
               center={candidate.position}
@@ -546,10 +560,11 @@ function App() {
                 fillOpacity: 0.9,
               }}
             >
+              <Tooltip permanent>#{index + 1} {candidate.name}</Tooltip>
               <Popup>
                 {candidate.name}
                 <br />
-                ตัน·กิโลเมตรรวม: {candidate.totalTonneKm.toFixed(1)}
+                Total tonne-km: {candidate.totalTonneKm.toFixed(1)}
               </Popup>
             </CircleMarker>
           ))}
@@ -557,16 +572,16 @@ function App() {
       </section>
 
       <p className="disclaimer">
-        ผลนี้เป็นการคำนวณระยะทางเส้นตรงจากพิกัดจำลอง
-        ยังไม่รวมระยะทางถนน ราคาที่ดิน ข้อกำหนดผังเมือง
-        หรือข้อจำกัดด้านสิ่งแวดล้อม จึงยังใช้ตัดสินใจตั้งโรงงานจริงไม่ได้
+        This uses straight-line distance × a road factor on simulated coordinates.
+        It excludes actual road routing, land price, zoning rules
+        and environmental limits, so it cannot support a real siting decision
       </p>
     </>
   );
 }
   function renderTracking() {
   const activeTrucks = demoTrucks.filter(
-    (truck) => truck.status === "กำลังเดินทาง"
+    (truck) => truck.status === "In transit"
   );
 
   const totalWeight = demoTrucks.reduce(
@@ -579,40 +594,40 @@ function App() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">TRUCK TRACKING · DEMO</p>
-          <h1>ติดตามรถขนขยะ</h1>
+          <h1>Truck tracking</h1>
           <p className="subheading">
-            พื้นที่ตัวอย่าง: นครโฮจิมินห์ ประเทศเวียดนาม · ข้อมูลจำลอง
+            Sample area: Ho Chi Minh City, Vietnam · Simulated data
           </p>
         </div>
-        <span className="date-chip">จำลองการเดินทาง</span>
+        <span className="date-chip">Simulated trip</span>
       </div>
 
       <div className="metric-grid">
         <MetricCard
-          label="รถทั้งหมด"
-          value={`${demoTrucks.length} คัน`}
-          detail="รถในชุดข้อมูลตัวอย่าง"
+          label="Total trucks"
+          value={`${demoTrucks.length} trucks`}
+          detail="Trucks in the sample data"
           icon="🚚"
           color="blue"
         />
         <MetricCard
-          label="กำลังเดินทาง"
-          value={`${activeTrucks.length} คัน`}
-          detail="ยังไม่ถึงโรงงาน"
+          label="In transit"
+          value={`${activeTrucks.length} trucks`}
+          detail="Not yet at the plant"
           icon="⌁"
           color="green"
         />
         <MetricCard
-          label="ถึงโรงงานแล้ว"
-          value={`${demoTrucks.length - activeTrucks.length} คัน`}
-          detail="สถานะจำลอง"
+          label="Arrived"
+          value={`${demoTrucks.length - activeTrucks.length} trucks`}
+          detail="Simulated status"
           icon="✓"
           color="purple"
         />
         <MetricCard
-          label="น้ำหนักขยะรวม"
-          value={`${(totalWeight / 1000).toFixed(2)} ตัน`}
-          detail="น้ำหนักจากรถทั้งหมด"
+          label="Total load"
+          value={`${(totalWeight / 1000).toFixed(2)} t`}
+          detail="Load across all trucks"
           icon="♻"
           color="orange"
         />
@@ -621,8 +636,8 @@ function App() {
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>รายการรถขนขยะ</h2>
-            <p>คำนวณ ETA จากระยะทางที่เหลือและความเร็วเฉลี่ยจำลอง</p>
+            <h2>Truck list</h2>
+            <p>ETA is based on remaining distance and simulated average speed</p>
           </div>
           <span className="panel-tag">Dummy Data</span>
         </div>
@@ -631,14 +646,14 @@ function App() {
           <table>
             <thead>
               <tr>
-                <th>รหัสรถ</th>
-                <th>พื้นที่ต้นทาง</th>
-                <th>ประเภทขยะ</th>
-                <th>น้ำหนัก</th>
-                <th>ระยะทางเหลือ</th>
-                <th>ความเร็วเฉลี่ย</th>
-                <th>เวลาถึงโดยประมาณ</th>
-                <th>สถานะ</th>
+                <th>Truck ID</th>
+                <th>Origin area</th>
+                <th>Waste type</th>
+                <th>Load</th>
+                <th>Distance left</th>
+                <th>Average speed</th>
+                <th>Estimated time</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -664,11 +679,11 @@ function App() {
                     <td>{truck.distanceKm} km</td>
                     <td>{truck.speedKmh} km/h</td>
                     <td>
-                      {truck.status === "ถึงโรงงานแล้ว"
-                        ? "ถึงแล้ว"
+                      {truck.status === "Arrived"
+                        ? "Arrived"
                         : etaMinutes < 60
-                          ? `ประมาณ ${etaMinutes} นาที`
-                          : `ประมาณ ${Math.floor(etaMinutes / 60)} ชม. ${etaMinutes % 60} นาที`}
+                          ? `About ${etaMinutes} min`
+                          : `About ${Math.floor(etaMinutes / 60)} h ${etaMinutes % 60} min`}
                     </td>
                     <td>
                       <span className="panel-tag">
@@ -694,9 +709,9 @@ function App() {
     <section className="panel" style={{ marginTop: 20 }}>
       <div className="panel-heading">
         <div>
-          <h2>แผนที่รถ {selectedTruck.id}</h2>
+          <h2>Map of truck {selectedTruck.id}</h2>
           <p>
-            ตำแหน่งรถจำลอง · ปลายทาง: {selectedTruck.destination}
+            Simulated truck position · Destination: {selectedTruck.destination}
           </p>
         </div>
 
@@ -704,19 +719,19 @@ function App() {
           className="text-button"
           onClick={() => setSelectedTruckId(null)}
         >
-          ปิดแผนที่
+          Close map
         </button>
       </div>
 
       <div className="map-summary">
-        <span>ระยะทางเหลือ: <strong>{selectedTruck.distanceKm} km</strong></span>
+        <span>Distance left: <strong>{selectedTruck.distanceKm} km</strong></span>
         <span>
           ETA: <strong>
             {selectedTruck.speedKmh > 0
               ? Math.ceil(
                   (selectedTruck.distanceKm / selectedTruck.speedKmh) * 60
                 )
-              : 0} นาที
+              : 0} min
           </strong>
         </span>
       </div>
@@ -733,23 +748,14 @@ function App() {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        <CircleMarker
-          center={selectedTruck.position}
-          radius={9}
-          pathOptions={{ color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 1 }}
-        >
-          <Popup>
-            รถ {selectedTruck.id}<br />
-            {selectedTruck.city}
-          </Popup>
-        </CircleMarker>
+        <LiveTruck truck={selectedTruck} end={facilityPosition} />
 
         <CircleMarker
           center={facilityPosition}
           radius={9}
           pathOptions={{ color: "#dc2626", fillColor: "#ef4444", fillOpacity: 1 }}
         >
-          <Popup>โรงเผาขยะตัวอย่าง</Popup>
+          <Popup>Sample incineration plant</Popup>
         </CircleMarker>
 
         <Polyline
@@ -763,14 +769,14 @@ function App() {
         <div className="insight-box" style={{ marginTop: 20 }}>
           <span className="insight-icon">✦</span>
           <div>
-            <strong>วิธีคำนวณ ETA</strong>
+            <strong>How we calculate ETA</strong>
             <p>
-              เวลาถึงโดยประมาณ = ระยะทางที่เหลือ ÷ ความเร็วเฉลี่ย × 60
-              นาที ตัวอย่างเช่น 18 km ÷ 30 km/h = 36 นาที
+              Estimated time = remaining distance ÷ average speed × 60
+              minutes. Example: 18 km ÷ 30 km/h = 36 minutes
             </p>
             <p>
-              ข้อมูลระยะทางและความเร็วเป็นค่าจำลองเพื่อทดสอบหน้าต้นแบบ
-              ยังไม่ได้เชื่อม GPS แผนที่ หรือข้อมูลจราจรจริง
+              Distance and speed are simulated values for testing this prototype.
+              No GPS or live traffic data is connected yet
             </p>
           </div>
         </div>
@@ -800,7 +806,7 @@ function App() {
           </div>
         </div>
 
-        <p className="nav-caption">เมนูหลัก</p>
+        <p className="nav-caption">Main menu</p>
         <nav>
           {menuItems.map((item) => (
             <button
@@ -820,7 +826,7 @@ function App() {
         <div className="sidebar-footer">
           <span className="status-dot" />
           Prototype Mode
-          <small>ข้อมูลสำหรับสาธิต</small>
+          <small>Demo data</small>
         </div>
       </aside>
 
@@ -838,11 +844,16 @@ function App() {
         </div>
 
         <footer className="app-footer">
-          Waste2Energy Intelligence · Prototype · ข้อมูลจำลองเพื่อการทดลอง
+          Waste2Energy Intelligence · Prototype · Simulated data for experimentation
         </footer>
       </main>
     </div>
   );
+}
+
+function AddSite({ onAdd }) {
+  useMapEvents({ click: (e) => onAdd([e.latlng.lat, e.latlng.lng]) });
+  return null;
 }
 
 function MetricCard({ label, value, detail, icon, color }) {
