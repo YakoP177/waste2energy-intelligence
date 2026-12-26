@@ -97,7 +97,7 @@ export default function FacilityLocation({
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">FACILITY LOCATION ANALYSIS · KHIÊM BUILD</p>
+          <p className="eyebrow">FACILITY LOCATION ANALYSIS</p>
           <h1>Facility Location Optimization</h1>
           <p className="subheading">
             Rank candidate sites by total tonne-km and estimate transport

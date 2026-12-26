@@ -54,8 +54,11 @@ export default function ScenarioReport({ assessment }) {
 
   const allRows = [
     {
-      id: "open_burning",
-      name: "Open burning (baseline)",
+      id: "baseline",
+      name:
+        params.baselineType === "wet_incorporation"
+          ? "Wet incorporation (baseline)"
+          : "Open burning (baseline)",
       transport: 0,
       collection: 0,
       processing: 0,

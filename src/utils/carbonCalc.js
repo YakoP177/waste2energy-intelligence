@@ -1,4 +1,3 @@
-// src/utils/carbonCalc.js
 import { EMISSION_FACTORS, PATHWAYS } from "../data/riceStrawData.js";
 
 const {
@@ -105,10 +104,11 @@ export function calcNetSaving(params, pathway, baselineEmissions = null) {
       ? calcWetIncorporationEmissions(params)
       : calcBurningEmissions();
 
-  const { totalEmissions } = calcPathwayEmissions(params, pathway);
+  const { transport, collection, processing, totalEmissions } =
+    calcPathwayEmissions(params, pathway);
   const saving = baseline + pathway.avoided - totalEmissions;
 
-  return { saving, baseline, totalEmissions };
+  return { saving, baseline, totalEmissions, transport, collection, processing };
 }
 
 /**
