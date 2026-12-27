@@ -7,6 +7,13 @@ import {
   calcDmax,
   calcTransportEmissions,
 } from "../utils/carbonCalc.js";
+import {
+  IconTrend,
+  IconGlobe,
+  IconRuler,
+  IconSpark,
+  IconLeaf,
+} from "./Icon.jsx";
 
 export default function Optimization({ assessment, setActivePage }) {
   const [pathways, setPathways] = useState(PATHWAYS);
@@ -65,7 +72,7 @@ export default function Optimization({ assessment, setActivePage }) {
           <h1>Utilization Pathway Optimization</h1>
           <p className="subheading">
             Automatic Net CO₂e Savings, transport emissions, and optimal pathway
-            recommendation (Subgroup B)
+            recommendation
           </p>
         </div>
         <span className="date-chip">
@@ -80,14 +87,14 @@ export default function Optimization({ assessment, setActivePage }) {
       {/* === KPI CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon green">🌱</div>
+          <div className="metric-icon green"><IconLeaf /></div>
           <p>Recommended Pathway</p>
           <strong>{best.name}</strong>
           <span>Highest Net CO₂e Saving</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon blue">📉</div>
+          <div className="metric-icon blue"><IconTrend /></div>
           <p>Net CO₂e Saving</p>
           <strong>
             {best.saving.toFixed(1)}
@@ -98,14 +105,14 @@ export default function Optimization({ assessment, setActivePage }) {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon orange">🌍</div>
+          <div className="metric-icon orange"><IconGlobe /></div>
           <p>Total Net Saving</p>
           <strong>{best.totalSavingTonnes.toFixed(1)} kgCO₂e</strong>
           <span>For {assessment.totalStrawTonnes} tDM</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon purple">📏</div>
+          <div className="metric-icon purple"><IconRuler /></div>
           <p>Dmax</p>
           <strong>{dmax.toFixed(1)} km</strong>
           <span>Max feasible transport distance</span>
@@ -118,8 +125,8 @@ export default function Optimization({ assessment, setActivePage }) {
           <div>
             <h2>Optimal Pathway Recommendation</h2>
             <p>
-              Based on baseline {baseline.toFixed(1)} kg CO₂e/tDM and
-              transport distance {assessment.distanceKm} km
+              Based on baseline {baseline.toFixed(1)} kgCO₂e/tDM and transport
+              distance {assessment.distanceKm} km
             </p>
           </div>
           <span className="panel-tag">Auto-ranked</span>
@@ -131,7 +138,7 @@ export default function Optimization({ assessment, setActivePage }) {
         </div>
         <div className="simple-stat">
           <span>Description</span>
-          <strong style={{ fontSize: 12, fontWeight: 400, color: "#9bb3c0" }}>
+          <strong style={{ fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
             {best.description}
           </strong>
         </div>
@@ -149,7 +156,7 @@ export default function Optimization({ assessment, setActivePage }) {
         </div>
 
         <div className="insight-box">
-          <span className="insight-icon">✦</span>
+          <span className="insight-icon"><IconSpark /></span>
           <div>
             <strong>Subgroup B Analysis</strong>
             <p>
@@ -157,10 +164,10 @@ export default function Optimization({ assessment, setActivePage }) {
               <strong>{assessment.distanceKm} km</strong>, the{" "}
               <strong>{best.name}</strong> pathway delivers the highest net
               saving at{" "}
-              <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>. The
-              maximum feasible distance (Dmax) is{" "}
-              <strong>{dmax.toFixed(1)} km</strong> — beyond this threshold,
-              transport emissions exceed the carbon benefit.
+              <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>. The maximum
+              feasible distance (Dmax) is <strong>{dmax.toFixed(1)} km</strong>{" "}
+              — beyond this threshold, transport emissions exceed the carbon
+              benefit.
             </p>
           </div>
         </div>
@@ -199,7 +206,9 @@ export default function Optimization({ assessment, setActivePage }) {
                 <tr key={s.id}>
                   <td>
                     <strong
-                      style={{ color: index === 0 ? "#2ecc8f" : "#8299a6" }}
+                      style={{
+                        color: index === 0 ? "var(--accent)" : "var(--text-muted)",
+                      }}
                     >
                       #{index + 1}
                     </strong>
@@ -239,7 +248,7 @@ export default function Optimization({ assessment, setActivePage }) {
                   <td>
                     <strong
                       style={{
-                        color: s.saving >= 0 ? "#2ecc8f" : "#f06565",
+                        color: s.saving >= 0 ? "var(--accent)" : "var(--danger)",
                       }}
                     >
                       {s.saving.toFixed(1)}
@@ -254,9 +263,8 @@ export default function Optimization({ assessment, setActivePage }) {
 
         <p className="disclaimer" style={{ marginTop: 14 }}>
           * Transport emissions = 2 × distance × (fuel/100) × 2.5184 / payload.
-          All emissions are in kg CO₂e per tonne of dry matter (tDM).
-          Processing and Avoided are illustrative values and can
-          be adjusted live.
+          All emissions are in kg CO₂e per tonne of dry matter (tDM). Processing
+          and Avoided are illustrative values and can be adjusted live.
         </p>
 
         <div style={{ marginTop: 18, display: "flex", gap: 12 }}>
@@ -270,8 +278,8 @@ export default function Optimization({ assessment, setActivePage }) {
             className="primary-button"
             style={{
               background: "transparent",
-              color: "#9bb3c0",
-              border: "1px solid #2b4454",
+              color: "var(--text-muted)",
+              border: "1px solid var(--border)",
             }}
             onClick={() => setPathways(PATHWAYS)}
           >

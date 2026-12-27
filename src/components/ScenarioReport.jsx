@@ -125,6 +125,7 @@ export default function ScenarioReport({ assessment }) {
             {collection.toFixed(1)} kgCO₂e/tDM
           </p>
         </div>
+        <span className="panel-tag">Subgroup B</span>
       </div>
 
       <div className="table-wrap">
@@ -144,7 +145,7 @@ export default function ScenarioReport({ assessment }) {
             {allRows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <strong style={{ color: r.isBaseline ? "#f0b849" : "#fff" }}>
+                  <strong style={{ color: r.isBaseline ? "var(--warn)" : "#fff" }}>
                     {r.name}
                   </strong>
                 </td>
@@ -172,10 +173,10 @@ export default function ScenarioReport({ assessment }) {
                   <strong
                     style={{
                       color: r.isBaseline
-                        ? "#f0b849"
+                        ? "var(--warn)"
                         : r.saving >= 0
-                        ? "#2ecc8f"
-                        : "#f06565",
+                        ? "var(--accent)"
+                        : "var(--danger)",
                     }}
                   >
                     {r.isBaseline ? "—" : r.saving.toFixed(1)}
@@ -191,8 +192,7 @@ export default function ScenarioReport({ assessment }) {
       <p className="disclaimer" style={{ marginTop: 14 }}>
         * All emission results are in kg CO₂e per tonne of dry matter (tDM).
         Total savings are in kgCO₂e. Processing and Avoided values are
-        illustrative and can be edited live in the Processing
-        column.
+        illustrative and can be edited live in the Processing column.
       </p>
 
       <div style={{ marginTop: 16 }}>

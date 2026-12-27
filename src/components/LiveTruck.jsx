@@ -52,19 +52,30 @@ export default function LiveTruck({ truck, end, restartKey = 0 }) {
       center={position}
       radius={9}
       pathOptions={{
-        color: "#2563eb",
-        fillColor: "#3b82f6",
+        color: arrived ? "#3ddc97" : "#4da3ff",
+        fillColor: arrived ? "#3ddc97" : "#4da3ff",
         fillOpacity: 1,
+        weight: 2,
       }}
     >
       <Tooltip permanent>
-        <strong>{truck.id}</strong>
-        <br />
-        Load: {loadTonnes} tDM
-        <br />
-        {arrived
-          ? "Arrived at plant ✓"
-          : `${remaining.toFixed(1)} km left · ETA ${eta}`}
+        <div style={{ lineHeight: 1.5 }}>
+          <strong style={{ color: "#3ddc97", fontFamily: "IBM Plex Mono, monospace" }}>
+            {truck.id}
+          </strong>
+          <br />
+          Load: <strong>{loadTonnes} tDM</strong>
+          <br />
+          {arrived ? (
+            <span style={{ color: "#3ddc97" }}>Arrived at plant ✓</span>
+          ) : (
+            <>
+              {remaining.toFixed(1)} km left
+              <br />
+              ETA <strong>{eta}</strong>
+            </>
+          )}
+        </div>
       </Tooltip>
     </CircleMarker>
   );

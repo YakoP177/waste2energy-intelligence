@@ -12,8 +12,8 @@ const {
 
 /**
  * 1. Open-field burning emissions (IPCC 2006 + AR6 GWP100)
- * Formula: (2.7 × 27.2) + (0.07 × 273) = 92.55 kg CO2e/tonne DM
- * Note: Biogenic CO2 (1515 kg/tonne DM) is reported separately and NOT added to CO2e.
+ * Formula: (2.7 × 27.2) + (0.07 × 273) = 92.55 kg CO2e/tDM
+ * Note: Biogenic CO2 (1515 kg/tDM) is reported separately and NOT added to CO2e.
  * @returns {number} kg CO2e per tonne DM
  */
 export function calcBurningEmissions() {
@@ -51,7 +51,7 @@ export function calcWetIncorporationEmissions(params = {}) {
   const ch4PerHa = EF_i * cropDurationDays; // kg CH4/ha
 
   // Convert to per tonne DM
-  const ch4PerTonne = ch4PerHa * hectaresPerTonne; // kg CH4/tonne DM
+  const ch4PerTonne = ch4PerHa * hectaresPerTonne; // kg CH4/tDM
 
   // Convert to CO2e
   return ch4PerTonne * GWP_CH4_NON_FOSSIL;
@@ -62,8 +62,8 @@ export function calcWetIncorporationEmissions(params = {}) {
  * Formula: 2 × distance × (fuel/100) × DIESEL_FACTOR / payload
  * @param {number} distanceKm - one-way distance (km)
  * @param {number} fuelPer100km - fuel consumption (L/100km)
- * @param {number} payloadTonnes - truck payload (tonne DM)
- * @returns {number} kg CO2e/tonne DM
+ * @param {number} payloadTonnes - truck payload (tDM)
+ * @returns {number} kg CO2e/tDM
  */
 export function calcTransportEmissions(distanceKm, fuelPer100km, payloadTonnes) {
   const safePayload = Math.max(0.1, payloadTonnes);
@@ -165,7 +165,7 @@ export function suggestBestPathway(params) {
  * 8. Calculate all scenarios for tables and charts
  * @param {object} params - assessment input parameters
  * @returns {Array} list of scenarios with transport, collection, processing,
- * saving, and totalSavingTonnes (in tonne CO2e)
+ * saving, and totalSavingTonnes (in kg CO2e)
  */
 export function calcAllScenarios(params) {
   const baseline =
@@ -184,8 +184,8 @@ export function calcAllScenarios(params) {
       processing,
       totalEmissions,
       saving,
-      // saving is kg CO2e/tonne DM; totalStrawTonnes is tonne DM
-      // => total saving in kg CO2e, divided by 1000 to get tonne CO2e
+      // saving is kg CO2e/tDM; totalStrawTonnes is tDM
+      // => total saving in kg CO2e, divided by 1000 to get t CO2e
       totalSavingTonnes: (saving * params.totalStrawTonnes) / 1000,
     };
   });

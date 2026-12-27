@@ -6,6 +6,11 @@ import {
   calcWetIncorporationEmissions,
   suggestBestPathway,
 } from "../utils/carbonCalc.js";
+import {
+  IconLeaf,
+  IconGlobe,
+  IconTrend,
+} from "./Icon.jsx";
 
 export default function Reports({ assessment, setActivePage }) {
   const baseline =
@@ -36,14 +41,14 @@ export default function Reports({ assessment, setActivePage }) {
       {/* === 4 SUMMARY CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon green">🌾</div>
+          <div className="metric-icon green"><IconLeaf /></div>
           <p>Total Straw</p>
           <strong>{assessment.totalStrawTonnes} tDM</strong>
           <span>Current assessment volume</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon blue">🔥</div>
+          <div className="metric-icon blue"><IconGlobe /></div>
           <p>Baseline Emissions</p>
           <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong>
           <span>
@@ -54,14 +59,14 @@ export default function Reports({ assessment, setActivePage }) {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon green">🌱</div>
+          <div className="metric-icon green"><IconLeaf /></div>
           <p>Best Pathway</p>
           <strong>{best.name}</strong>
           <span>Highest net carbon saving</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon orange">📉</div>
+          <div className="metric-icon orange"><IconTrend /></div>
           <p>Best Net Saving</p>
           <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>
           <span>Total: {totalNetSavingTonnes.toFixed(1)} kgCO₂e</span>
@@ -313,8 +318,8 @@ export default function Reports({ assessment, setActivePage }) {
           className="primary-button"
           style={{
             background: "transparent",
-            color: "#9bb3c0",
-            border: "1px solid #2b4454",
+            color: "var(--text-muted)",
+            border: "1px solid var(--border)",
           }}
           onClick={() => setActivePage?.("dashboard")}
         >

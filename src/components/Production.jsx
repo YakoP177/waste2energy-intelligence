@@ -6,6 +6,14 @@ import {
   calcWetIncorporationEmissions,
   suggestBestPathway,
 } from "../utils/carbonCalc.js";
+import {
+  IconSpark,
+  IconDroplet,
+  IconTrend,
+  IconGlobe,
+  IconLeaf,
+  IconTarget,
+} from "./Icon.jsx";
 
 export default function Production({ assessment, setActivePage }) {
   const sim = AI_SIMULATION_RESULTS;
@@ -57,16 +65,16 @@ export default function Production({ assessment, setActivePage }) {
     const isHighMoisture = assessment.moisturePercent > 35;
 
     let status = "Verified";
-    let statusColor = "#2ecc8f";
+    let statusColor = "var(--accent)";
     let action = `Proceed to ${best.name} pathway`;
 
     if (isHighMoisture) {
       status = "Warning: High moisture detected";
-      statusColor = "#f0b849";
+      statusColor = "var(--warn)";
       action = "Consider drying or switching to Compost pathway";
     } else if (matchScore < 75) {
       status = "Warning: Low confidence";
-      statusColor = "#f0b849";
+      statusColor = "var(--warn)";
       action = "Request re-capture under better lighting";
     }
 
@@ -106,21 +114,21 @@ export default function Production({ assessment, setActivePage }) {
       {/* === 4 KPI CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon purple">🤖</div>
+          <div className="metric-icon purple"><IconSpark /></div>
           <p>AI Confidence</p>
           <strong>{(sim.confidence * 100).toFixed(0)}%</strong>
           <span>Model prediction confidence</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon blue">💧</div>
+          <div className="metric-icon blue"><IconDroplet /></div>
           <p>Predicted Moisture</p>
           <strong>{sim.predictedMoisture}%</strong>
           <span>From AI workflow</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon green">🌱</div>
+          <div className="metric-icon green"><IconLeaf /></div>
           <p>AI Recommended</p>
           <strong style={{ textTransform: "capitalize" }}>
             {sim.recommendedPathway.replace("_", " ")}
@@ -129,9 +137,9 @@ export default function Production({ assessment, setActivePage }) {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon orange">📈</div>
+          <div className="metric-icon orange"><IconTrend /></div>
           <p>AI Est. Net Saving</p>
-          <strong>{aiSaving} kg CO₂e/tDM</strong>
+          <strong>{aiSaving} kgCO₂e/tDM</strong>
           <span>AI-predicted carbon saving</span>
         </div>
       </div>
@@ -155,10 +163,12 @@ export default function Production({ assessment, setActivePage }) {
             <label
               style={{
                 display: "block",
-                fontSize: 12,
-                color: "#b4c6d0",
+                fontSize: 11,
+                color: "var(--text-muted)",
                 marginBottom: 8,
-                fontWeight: 500,
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.4px",
               }}
             >
               Upload product image
@@ -171,9 +181,9 @@ export default function Production({ assessment, setActivePage }) {
                 width: "100%",
                 padding: "10px 12px",
                 borderRadius: 9,
-                border: "1px solid #223542",
-                background: "#0d171e",
-                color: "#e2ebf0",
+                border: "1px solid var(--border)",
+                background: "var(--bg-input)",
+                color: "var(--text-main)",
                 fontSize: 12,
               }}
             />
@@ -182,10 +192,10 @@ export default function Production({ assessment, setActivePage }) {
               <div
                 style={{
                   marginTop: 14,
-                  borderRadius: 12,
+                  borderRadius: 10,
                   overflow: "hidden",
-                  border: "1px solid #223542",
-                  background: "#0d171e",
+                  border: "1px solid var(--border)",
+                  background: "var(--bg-input)",
                 }}
               >
                 <img
@@ -202,9 +212,10 @@ export default function Production({ assessment, setActivePage }) {
                   style={{
                     padding: "8px 12px",
                     fontSize: 11,
-                    color: "#8299a6",
+                    color: "var(--text-muted)",
                     display: "flex",
                     justifyContent: "space-between",
+                    fontFamily: "IBM Plex Mono, monospace",
                   }}
                 >
                   <span>{imageFile?.name}</span>
@@ -240,7 +251,7 @@ export default function Production({ assessment, setActivePage }) {
 
             {!verification ? (
               <div className="insight-box" style={{ marginTop: 18 }}>
-                <span className="insight-icon">ℹ</span>
+                <span className="insight-icon"><IconSpark /></span>
                 <div>
                   <strong>Awaiting image</strong>
                   <p>
@@ -262,11 +273,12 @@ export default function Production({ assessment, setActivePage }) {
 
                 <div
                   style={{
-                    height: 8,
-                    borderRadius: 10,
-                    background: "#1d303c",
+                    height: 6,
+                    borderRadius: 6,
+                    background: "var(--bg-surface)",
                     overflow: "hidden",
                     margin: "6px 0 16px",
+                    border: "1px solid var(--border)",
                   }}
                 >
                   <div
@@ -307,7 +319,7 @@ export default function Production({ assessment, setActivePage }) {
                 </div>
 
                 <div className="insight-box" style={{ marginTop: 18 }}>
-                  <span className="insight-icon">✦</span>
+                  <span className="insight-icon"><IconSpark /></span>
                   <div>
                     <strong>Recommended action</strong>
                     <p>{verification.action}</p>
@@ -352,7 +364,7 @@ export default function Production({ assessment, setActivePage }) {
                     <td>#{tc.id}</td>
                     <td>{tc.input}</td>
                     <td>
-                      <strong style={{ color: "#2ecc8f" }}>{tc.output}</strong>
+                      <strong style={{ color: "var(--accent)" }}>{tc.output}</strong>
                     </td>
                     <td>{tc.accuracy}</td>
                   </tr>
@@ -371,8 +383,7 @@ export default function Production({ assessment, setActivePage }) {
             <div>
               <h2>AI vs. Live LCA Comparison</h2>
               <p>
-                Comparing AI prediction against Subgroup B calculation with
-                current inputs
+                Comparing AI prediction against calculation with current inputs
               </p>
             </div>
             <span className="panel-tag">Live check</span>
@@ -404,7 +415,7 @@ export default function Production({ assessment, setActivePage }) {
             <span>Difference (LCA − AI)</span>
             <strong
               style={{
-                color: Math.abs(diff) < 30 ? "#2ecc8f" : "#f0b849",
+                color: Math.abs(diff) < 30 ? "var(--accent)" : "var(--warn)",
               }}
             >
               {diff >= 0 ? "+" : ""}
@@ -418,7 +429,7 @@ export default function Production({ assessment, setActivePage }) {
           </div>
 
           <div className="insight-box">
-            <span className="insight-icon">✦</span>
+            <span className="insight-icon"><IconSpark /></span>
             <div>
               <strong>Evaluation Insight</strong>
               <p>
@@ -448,8 +459,8 @@ export default function Production({ assessment, setActivePage }) {
               className="primary-button"
               style={{
                 background: "transparent",
-                color: "#9bb3c0",
-                border: "1px solid #2b4454",
+                color: "var(--text-muted)",
+                border: "1px solid var(--border)",
               }}
               onClick={() => setActivePage?.("reports")}
             >

@@ -10,6 +10,13 @@ import {
 import "leaflet/dist/leaflet.css";
 import LiveTruck from "./LiveTruck.jsx";
 import { COUNTRY_DATA } from "../data/riceStrawData.js";
+import {
+  IconTruck,
+  IconTarget,
+  IconTrend,
+  IconPackage,
+  IconSpark,
+} from "./Icon.jsx";
 
 export default function TruckTracking({
   truckSimulation,
@@ -30,7 +37,6 @@ export default function TruckTracking({
   const selectedTruckId = truckSimulation?.selectedTruckId || null;
   const selectedTruck = demoTrucks.find((t) => t.id === selectedTruckId);
 
-  // Reset selected truck when country changes
   useEffect(() => {
     setTruckSimulation?.({ running: false, selectedTruckId: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,8 +74,8 @@ export default function TruckTracking({
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #223542",
-              background: "#0d171e",
+              border: "1px solid var(--border)",
+              background: "var(--bg-input)",
               color: "#fff",
               fontSize: 12,
             }}
@@ -90,28 +96,28 @@ export default function TruckTracking({
       {/* === KPI CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon blue">🚚</div>
+          <div className="metric-icon blue"><IconTruck /></div>
           <p>Total Trucks</p>
           <strong>{demoTrucks.length} trucks</strong>
           <span>In the {country.label} fleet</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon green">⌁</div>
+          <div className="metric-icon green"><IconTrend /></div>
           <p>In Transit</p>
           <strong>{activeTrucks.length} trucks</strong>
           <span>Not yet at plant</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon purple">✓</div>
+          <div className="metric-icon purple"><IconTarget /></div>
           <p>Arrived</p>
           <strong>{demoTrucks.length - activeTrucks.length} trucks</strong>
           <span>Simulated status</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon orange">♻</div>
+          <div className="metric-icon orange"><IconPackage /></div>
           <p>Total Load</p>
           <strong>{totalWeightTonnes.toFixed(2)} tDM</strong>
           <span>Across all trucks</span>
@@ -158,7 +164,7 @@ export default function TruckTracking({
                     key={truck.id}
                     style={{
                       background: isSelected
-                        ? "rgba(46,204,143,0.08)"
+                        ? "var(--accent-soft)"
                         : undefined,
                     }}
                   >
@@ -282,9 +288,9 @@ export default function TruckTracking({
               <Polyline
                 positions={[selectedTruck.position, FACILITY_POSITION]}
                 pathOptions={{
-                  color: "#2563eb",
-                  weight: 5,
-                  dashArray: "8 8",
+                  color: "#3ddc97",
+                  weight: 3,
+                  dashArray: "6 6",
                 }}
               />
             </MapContainer>
@@ -293,7 +299,7 @@ export default function TruckTracking({
 
         {/* === ETA EXPLANATION === */}
         <div className="insight-box" style={{ marginTop: 20 }}>
-          <span className="insight-icon">✦</span>
+          <span className="insight-icon"><IconSpark /></span>
           <div>
             <strong>How we calculate ETA</strong>
             <p>

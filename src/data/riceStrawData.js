@@ -3,11 +3,11 @@
 
 export const EMISSION_FACTORS = {
   // --- Open-field burning (IPCC 2006 Vol 4, Ch 2, Table 2.5) ---
-  BURNING_CH4: 2.7,             // kg CH4 / tonne DM
-  BURNING_N2O: 0.07,            // kg N2O / tonne DM
-  BURNING_CO2_BIOGENIC: 1515,   // kg CO2 / tonne DM (reported separately)
-  BURNING_CO: 92,               // kg CO / tonne DM
-  BURNING_NOX: 2.5,             // kg NOx / tonne DM
+  BURNING_CH4: 2.7,             // kg CH4 / tDM
+  BURNING_N2O: 0.07,            // kg N2O / tDM
+  BURNING_CO2_BIOGENIC: 1515,   // kg CO2 / tDM (reported separately)
+  BURNING_CO: 92,               // kg CO / tDM
+  BURNING_NOX: 2.5,             // kg NOx / tDM
 
   // --- GWP100 (IPCC AR6) ---
   GWP_CH4_NON_FOSSIL: 27.2,

@@ -7,6 +7,16 @@ import {
   suggestBestPathway,
   calcTransportEmissions,
 } from "../utils/carbonCalc.js";
+import {
+  IconLeaf,
+  IconDroplet,
+  IconRuler,
+  IconPackage,
+  IconGlobe,
+  IconTrend,
+  IconSpark,
+  IconTarget,
+} from "./Icon.jsx";
 
 export default function Assessment({
   assessment,
@@ -44,7 +54,7 @@ export default function Assessment({
           <h1>Rice Straw Assessment Input</h1>
           <p className="subheading">
             Enter rice straw parameters for LCA/Carbon modeling and AI pathway
-            suggestions (Subgroup B)
+            suggestions
           </p>
         </div>
         <span className="date-chip">IPCC 2006 / 2019 · AR6 GWP100</span>
@@ -61,13 +71,15 @@ export default function Assessment({
                 Reports.
               </p>
             </div>
-            <span className="panel-tag">Live</span>
+            <span className="panel-tag">Live sync</span>
           </div>
 
           <form className="waste-form" onSubmit={handleSubmit}>
             <div className="form-grid">
               <label>
-                Total dry straw (tDM)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconLeaf width={14} height={14} /> Total dry straw (tDM)
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -80,7 +92,9 @@ export default function Assessment({
               </label>
 
               <label>
-                Average moisture content (%)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconDroplet width={14} height={14} /> Average moisture content (%)
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -94,7 +108,9 @@ export default function Assessment({
               </label>
 
               <label>
-                One-way transport distance (km)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconRuler width={14} height={14} /> One-way transport distance (km)
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -107,7 +123,9 @@ export default function Assessment({
               </label>
 
               <label>
-                Baseline type
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconGlobe width={14} height={14} /> Baseline type
+                </span>
                 <select
                   value={assessment.baselineType}
                   onChange={(e) =>
@@ -124,7 +142,9 @@ export default function Assessment({
               </label>
 
               <label>
-                Collection emissions (kgCO₂e/tDM)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconPackage width={14} height={14} /> Collection emissions (kgCO₂e/tDM)
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -137,7 +157,9 @@ export default function Assessment({
               </label>
 
               <label>
-                Fuel consumption (L/100 km)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconTrend width={14} height={14} /> Fuel consumption (L/100 km)
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -150,7 +172,9 @@ export default function Assessment({
               </label>
 
               <label>
-                Truck payload (tonne)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <IconPackage width={14} height={14} /> Truck payload (tonne)
+                </span>
                 <input
                   type="number"
                   min="0.1"
@@ -169,17 +193,19 @@ export default function Assessment({
                 style={{
                   marginTop: 18,
                   padding: 16,
-                  borderRadius: 12,
-                  background: "#0d171e",
-                  border: "1px solid #223542",
+                  borderRadius: 10,
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--border)",
                 }}
               >
                 <p
                   style={{
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: 600,
-                    color: "#2ecc8f",
+                    color: "var(--accent)",
                     margin: "0 0 12px",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.5px",
                   }}
                 >
                   Additional Parameters for Wet Incorporation (IPCC 2019)
@@ -294,7 +320,7 @@ export default function Assessment({
           </div>
 
           <div className="insight-box">
-            <span className="insight-icon">✦</span>
+            <span className="insight-icon"><IconSpark /></span>
             <div>
               <strong>Subgroup B Insight</strong>
               <p>

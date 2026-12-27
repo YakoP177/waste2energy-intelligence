@@ -10,6 +10,13 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { COUNTRY_DATA } from "../data/riceStrawData.js";
+import {
+  IconTarget,
+  IconPackage,
+  IconLocation,
+  IconRuler,
+  IconSpark,
+} from "./Icon.jsx";
 
 function AddSite({ onAdd }) {
   useMapEvents({
@@ -58,7 +65,6 @@ export default function FacilityLocation({
   const activeCandidates = facilityState?.candidates ?? localCandidates;
   const activeRoadFactor = facilityState?.roadFactor ?? localRoadFactor;
 
-  // When country changes, reset candidates and road factor to that country's defaults
   useEffect(() => {
     if (facilityState && setFacilityState) {
       setFacilityState({
@@ -106,7 +112,6 @@ export default function FacilityLocation({
 
   const bestCandidate = results[0];
 
-  // Average distance from waste sources to the best candidate
   const avgDistanceToBest =
     wasteSources.reduce((sum, source) => {
       if (!bestCandidate) return sum;
@@ -117,7 +122,6 @@ export default function FacilityLocation({
       );
     }, 0) / Math.max(1, wasteSources.length);
 
-  // Estimated transport emissions per tonne DM
   const transportPerTonne =
     assessment != null
       ? (2 *
@@ -153,8 +157,8 @@ export default function FacilityLocation({
             style={{
               padding: "8px 12px",
               borderRadius: 8,
-              border: "1px solid #223542",
-              background: "#0d171e",
+              border: "1px solid var(--border)",
+              background: "var(--bg-input)",
               color: "#fff",
               fontSize: 12,
             }}
@@ -170,28 +174,28 @@ export default function FacilityLocation({
       {/* === KPI CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon green">🏆</div>
+          <div className="metric-icon green"><IconTarget /></div>
           <p>Best-Ranked Site</p>
           <strong>{bestCandidate?.name || "—"}</strong>
           <span>Lowest total tonne/km</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon blue">📦</div>
+          <div className="metric-icon blue"><IconPackage /></div>
           <p>Total Waste Sources</p>
           <strong>{wasteSources.length}</strong>
           <span>Total {totalWaste.toFixed(1)} tDM</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon orange">📍</div>
+          <div className="metric-icon orange"><IconLocation /></div>
           <p>Candidate Sites</p>
           <strong>{activeCandidates.length}</strong>
           <span>Click map to add</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon purple">🛣️</div>
+          <div className="metric-icon purple"><IconRuler /></div>
           <p>Avg Transport to Best</p>
           <strong>{transportPerTonne.toFixed(1)} kgCO₂e/tDM</strong>
           <span>Estimated transport emissions</span>
@@ -216,7 +220,7 @@ export default function FacilityLocation({
             alignItems: "center",
             gap: 10,
             fontSize: 12,
-            color: "#9bb3c0",
+            color: "var(--text-muted)",
             marginBottom: 16,
           }}
         >
@@ -230,8 +234,8 @@ export default function FacilityLocation({
             style={{
               padding: "8px 10px",
               borderRadius: 8,
-              border: "1px solid #223542",
-              background: "#0d171e",
+              border: "1px solid var(--border)",
+              background: "var(--bg-input)",
               color: "#fff",
               width: 90,
             }}
@@ -265,7 +269,7 @@ export default function FacilityLocation({
                     <td>
                       <strong
                         style={{
-                          color: index === 0 ? "#2ecc8f" : "#8299a6",
+                          color: index === 0 ? "var(--accent)" : "var(--text-muted)",
                         }}
                       >
                         #{index + 1}
@@ -281,8 +285,8 @@ export default function FacilityLocation({
                     <td>
                       <strong
                         style={{
-                          color: index === 0 ? "#2ecc8f" : "#ccdae2",
-                          fontFamily: "JetBrains Mono, monospace",
+                          color: index === 0 ? "var(--accent)" : "var(--text-main)",
+                          fontFamily: "IBM Plex Mono, monospace",
                         }}
                       >
                         {result.totalTonneKm.toFixed(1)}
@@ -304,7 +308,7 @@ export default function FacilityLocation({
             <h2>Candidate Site Map — {country.label}</h2>
             <p>
               Green markers = waste sources · Red markers = candidate sites ·
-              Best-ranked site highlighted in green · Click on the map to add a
+              Best-ranked site highlighted in emerald · Click on the map to add a
               new candidate
             </p>
           </div>
@@ -355,15 +359,15 @@ export default function FacilityLocation({
             </CircleMarker>
           ))}
 
-          {/* Candidate sites (red, best in green) */}
+          {/* Candidate sites (red, best in emerald) */}
           {results.map((candidate, index) => (
             <CircleMarker
               key={candidate.id}
               center={candidate.position}
               radius={10}
               pathOptions={{
-                color: index === 0 ? "#2ecc8f" : "#b91c1c",
-                fillColor: index === 0 ? "#2ecc8f" : "#ef4444",
+                color: index === 0 ? "#3ddc97" : "#b91c1c",
+                fillColor: index === 0 ? "#3ddc97" : "#ef4444",
                 fillOpacity: 0.9,
               }}
             >
@@ -380,7 +384,7 @@ export default function FacilityLocation({
         </MapContainer>
 
         <div className="insight-box" style={{ marginTop: 20 }}>
-          <span className="insight-icon">✦</span>
+          <span className="insight-icon"><IconSpark /></span>
           <div>
             <strong>Model note</strong>
             <p>

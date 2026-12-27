@@ -6,6 +6,15 @@ import {
   calcDmax,
   suggestBestPathway,
 } from "../utils/carbonCalc.js";
+import {
+  IconLeaf,
+  IconDroplet,
+  IconTrend,
+  IconRuler,
+  IconGlobe,
+  IconSpark,
+  IconPackage,
+} from "./Icon.jsx";
 
 export default function Dashboard({ assessment, setActivePage }) {
   const baseline =
@@ -38,21 +47,21 @@ export default function Dashboard({ assessment, setActivePage }) {
       {/* === 4 METRIC CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
-          <div className="metric-icon green">🌾</div>
+          <div className="metric-icon green"><IconLeaf /></div>
           <p>Total Straw</p>
           <strong>{assessment.totalStrawTonnes} tDM</strong>
           <span>Dry matter tonnes</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon blue">💧</div>
+          <div className="metric-icon blue"><IconDroplet /></div>
           <p>Moisture</p>
           <strong>{assessment.moisturePercent}%</strong>
           <span>Average moisture content</span>
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon green">🌱</div>
+          <div className="metric-icon green"><IconTrend /></div>
           <p>Net CO₂e Savings</p>
           <strong>{best.saving.toFixed(0)} kgCO₂e/tDM</strong>
           <span>
@@ -63,12 +72,12 @@ export default function Dashboard({ assessment, setActivePage }) {
         <div
           className="metric-card"
           style={{
-            borderColor: isOverDmax ? "#f06565" : undefined,
+            borderColor: isOverDmax ? "var(--danger)" : undefined,
           }}
         >
-          <div className="metric-icon orange">📏</div>
+          <div className="metric-icon orange"><IconRuler /></div>
           <p>Dmax</p>
-          <strong style={{ color: isOverDmax ? "#f06565" : "#fff" }}>
+          <strong style={{ color: isOverDmax ? "var(--danger)" : "#fff" }}>
             {dmax.toFixed(1)} km
           </strong>
           <span>
@@ -128,7 +137,7 @@ export default function Dashboard({ assessment, setActivePage }) {
           </div>
 
           <div className="insight-box">
-            <span className="insight-icon">✦</span>
+            <span className="insight-icon"><IconSpark /></span>
             <div>
               <strong>AI Insight · Subgroup B</strong>
               <p>
@@ -161,7 +170,7 @@ export default function Dashboard({ assessment, setActivePage }) {
 
           <div className="record-list">
             <div className="record-row">
-              <div className="record-icon">🌾</div>
+              <div className="record-icon"><IconLeaf /></div>
               <div className="record-info">
                 <strong>Total Straw</strong>
                 <span>Dry matter tonnes</span>
@@ -172,7 +181,7 @@ export default function Dashboard({ assessment, setActivePage }) {
             </div>
 
             <div className="record-row">
-              <div className="record-icon">💧</div>
+              <div className="record-icon"><IconDroplet /></div>
               <div className="record-info">
                 <strong>Moisture</strong>
                 <span>Percent</span>
@@ -183,7 +192,7 @@ export default function Dashboard({ assessment, setActivePage }) {
             </div>
 
             <div className="record-row">
-              <div className="record-icon">📏</div>
+              <div className="record-icon"><IconRuler /></div>
               <div className="record-info">
                 <strong>Distance</strong>
                 <span>One-way km</span>
@@ -194,7 +203,7 @@ export default function Dashboard({ assessment, setActivePage }) {
             </div>
 
             <div className="record-row">
-              <div className="record-icon">🚛</div>
+              <div className="record-icon"><IconPackage /></div>
               <div className="record-info">
                 <strong>Payload</strong>
                 <span>Tonnes per truck</span>
@@ -205,7 +214,7 @@ export default function Dashboard({ assessment, setActivePage }) {
             </div>
 
             <div className="record-row">
-              <div className="record-icon">🏭</div>
+              <div className="record-icon"><IconGlobe /></div>
               <div className="record-info">
                 <strong>Collection Emissions</strong>
                 <span>kg CO₂e per tDM</span>
