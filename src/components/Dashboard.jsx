@@ -1,3 +1,4 @@
+// src/components/Dashboard.jsx
 import {
   calcAllScenarios,
   calcBurningEmissions,
@@ -22,22 +23,24 @@ export default function Dashboard({ assessment, setActivePage }) {
 
   return (
     <>
+      {/* === HEADING === */}
       <div className="page-heading">
         <div>
-          <p className="eyebrow">OVERVIEW</p>
+          <p className="eyebrow">OVERVIEW · CARBON DASHBOARD</p>
           <h1>Rice Straw Carbon Overview</h1>
           <p className="subheading">
             Live overview driven by your Assessment inputs
           </p>
         </div>
-        <span className="date-chip">IPCC AR6 GWP100</span>
+        <span className="date-chip">IPCC AR6 GWP100 · Subgroup B</span>
       </div>
 
+      {/* === 4 METRIC CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
           <div className="metric-icon green">🌾</div>
           <p>Total Straw</p>
-          <strong>{assessment.totalStrawTonnes} tDM</strong>
+          <strong>{assessment.totalStrawTonnes} tonne DM</strong>
           <span>Dry matter tonnes</span>
         </div>
 
@@ -51,9 +54,9 @@ export default function Dashboard({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon green">🌱</div>
           <p>Net CO₂e Savings</p>
-          <strong>{best.saving.toFixed(0)} kg/t</strong>
+          <strong>{best.saving.toFixed(0)} kg CO₂e/tonne DM</strong>
           <span>
-            Best: {best.name} · Total {totalSavingTonnes.toFixed(1)} t
+            Best: {best.name} · Total {totalSavingTonnes.toFixed(1)} tonne CO₂e
           </span>
         </div>
 
@@ -76,12 +79,14 @@ export default function Dashboard({ assessment, setActivePage }) {
         </div>
       </div>
 
+      {/* === MAIN CONTENT GRID === */}
       <div className="content-grid">
+        {/* --- LEFT: PATHWAY RATIO CHART --- */}
         <section className="panel">
           <div className="panel-heading">
             <div>
               <h2>Pathway Savings Ratio</h2>
-              <p>Net CO₂e savings per tonne — click a bar to open analysis</p>
+              <p>Net CO₂e savings per tonne DM — click a bar to open analysis</p>
             </div>
             <span className="panel-tag">Live</span>
           </div>
@@ -109,7 +114,7 @@ export default function Dashboard({ assessment, setActivePage }) {
                   <div className="composition-label">
                     <span className={`dot ${colorClass}-dot`} />
                     {s.name}
-                    <strong>{s.saving.toFixed(0)} kg/t</strong>
+                    <strong>{s.saving.toFixed(0)} kg CO₂e/tonne DM</strong>
                   </div>
                   <div className="bar-track">
                     <div
@@ -125,20 +130,21 @@ export default function Dashboard({ assessment, setActivePage }) {
           <div className="insight-box">
             <span className="insight-icon">✦</span>
             <div>
-              <strong>AI Insight</strong>
+              <strong>AI Insight · Subgroup B</strong>
               <p>
                 Current baseline (
                 {assessment.baselineType === "wet_incorporation"
                   ? "Wet incorporation"
                   : "Open burning"}
-                ) = <strong>{baseline.toFixed(1)} kg CO₂e/tDM</strong>. Optimal
-                pathway: <strong>{best.name}</strong> with net saving{" "}
-                <strong>{best.saving.toFixed(1)} kg CO₂e/tDM</strong>.
+                ) = <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>.
+                Optimal pathway: <strong>{best.name}</strong> with net saving of{" "}
+                <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>.
               </p>
             </div>
           </div>
         </section>
 
+        {/* --- RIGHT: CURRENT PARAMETERS --- */}
         <section className="panel">
           <div className="panel-heading">
             <div>
@@ -149,7 +155,7 @@ export default function Dashboard({ assessment, setActivePage }) {
               className="text-button"
               onClick={() => setActivePage?.("assessment")}
             >
-              Edit data ＋
+              Edit parameters ＋
             </button>
           </div>
 
@@ -158,10 +164,10 @@ export default function Dashboard({ assessment, setActivePage }) {
               <div className="record-icon">🌾</div>
               <div className="record-info">
                 <strong>Total Straw</strong>
-                <span>Dry matter</span>
+                <span>Dry matter tonnes</span>
               </div>
               <strong className="record-weight">
-                {assessment.totalStrawTonnes} t
+                {assessment.totalStrawTonnes} tonne DM
               </strong>
             </div>
 
@@ -191,10 +197,10 @@ export default function Dashboard({ assessment, setActivePage }) {
               <div className="record-icon">🚛</div>
               <div className="record-info">
                 <strong>Payload</strong>
-                <span>Tonnes / truck</span>
+                <span>Tonnes per truck</span>
               </div>
               <strong className="record-weight">
-                {assessment.payloadTonnes} t
+                {assessment.payloadTonnes} tonne DM
               </strong>
             </div>
 
@@ -202,10 +208,10 @@ export default function Dashboard({ assessment, setActivePage }) {
               <div className="record-icon">🏭</div>
               <div className="record-info">
                 <strong>Collection Emissions</strong>
-                <span>kg CO₂e / tDM</span>
+                <span>kg CO₂e per tonne DM</span>
               </div>
               <strong className="record-weight">
-                {assessment.collectionEmissions}
+                {assessment.collectionEmissions} kg CO₂e/tonne DM
               </strong>
             </div>
           </div>

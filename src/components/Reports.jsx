@@ -1,3 +1,4 @@
+// src/components/Reports.jsx
 import ScenarioReport from "./ScenarioReport.jsx";
 import { FIELD_DATA } from "../data/riceStrawData.js";
 import {
@@ -14,30 +15,37 @@ export default function Reports({ assessment, setActivePage }) {
 
   const best = suggestBestPathway(assessment);
 
+  const totalNetSavingTonnes =
+    (best.saving * assessment.totalStrawTonnes) / 1000;
+
   return (
     <>
+      {/* === HEADING === */}
       <div className="page-heading">
         <div>
-          <p className="eyebrow">REPORTS</p>
+          <p className="eyebrow">REPORTS · SUMMARY</p>
           <h1>Summary Report</h1>
           <p className="subheading">
-            Consolidated view of LCA results, scenario comparison, and field validation data
+            Consolidated view of LCA results, scenario comparison, and field
+            validation data across Vietnam, Thailand, and South Korea
           </p>
         </div>
-        <span className="date-chip">Team 07</span>
+        <span className="date-chip">Team 07 · Subgroup A & B</span>
       </div>
+
+      {/* === 4 SUMMARY CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
           <div className="metric-icon green">🌾</div>
           <p>Total Straw</p>
-          <strong>{assessment.totalStrawTonnes} tDM</strong>
+          <strong>{assessment.totalStrawTonnes} tonne DM</strong>
           <span>Current assessment volume</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon blue">🔥</div>
           <p>Baseline Emissions</p>
-          <strong>{baseline.toFixed(1)} kg/tDM</strong>
+          <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>
           <span>
             {assessment.baselineType === "wet_incorporation"
               ? "Wet incorporation"
@@ -55,13 +63,12 @@ export default function Reports({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon orange">📉</div>
           <p>Best Net Saving</p>
-          <strong>{best.saving.toFixed(1)} kg/tDM</strong>
-          <span>
-            Total:{" "}
-            {((best.saving * assessment.totalStrawTonnes) / 1000).toFixed(1)} t CO₂e
-          </span>
+          <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <span>Total: {totalNetSavingTonnes.toFixed(1)} tonne CO₂e</span>
         </div>
       </div>
+
+      {/* === CURRENT ASSESSMENT SNAPSHOT === */}
       <section className="panel">
         <div className="panel-heading">
           <div>
@@ -89,7 +96,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Total dry straw</td>
                 <td>{assessment.totalStrawTonnes}</td>
-                <td>tDM</td>
+                <td>tonne DM</td>
               </tr>
               <tr>
                 <td>Moisture content</td>
@@ -104,7 +111,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Collection emissions</td>
                 <td>{assessment.collectionEmissions}</td>
-                <td>kg CO₂e/tDM</td>
+                <td>kg CO₂e/tonne DM</td>
               </tr>
               <tr>
                 <td>Fuel consumption</td>
@@ -114,7 +121,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Truck payload</td>
                 <td>{assessment.payloadTonnes}</td>
-                <td>t</td>
+                <td>tonne DM</td>
               </tr>
               <tr>
                 <td>Baseline type</td>
@@ -129,12 +136,15 @@ export default function Reports({ assessment, setActivePage }) {
           </table>
         </div>
       </section>
+
+      {/* === FIELD VALIDATION DATA (3 COUNTRIES) === */}
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Field Validation Data</h2>
+            <h2>Field Validation Data (Subgroup A)</h2>
             <p>
-              Real-world cost and supply-chain evidence from Vietnam, Thailand, and South Korea
+              Real-world cost and supply-chain evidence from Vietnam, Thailand,
+              and South Korea
             </p>
           </div>
           <span className="panel-tag">Literature</span>
@@ -151,23 +161,24 @@ export default function Reports({ assessment, setActivePage }) {
               </tr>
             </thead>
             <tbody>
+              {/* Vietnam */}
               <tr>
                 <td>Vietnam</td>
                 <td>Baling cost</td>
-                <td>{FIELD_DATA.vietnam.balingUsdPerT} USD/t</td>
+                <td>{FIELD_DATA.vietnam.balingUsdPerT} USD/tonne</td>
                 <td>Nguyen et al. (2015)</td>
               </tr>
               <tr>
                 <td>Vietnam</td>
                 <td>Transportation over 100 km</td>
-                <td>{FIELD_DATA.vietnam.transport100kmUsdPerT} USD/t</td>
+                <td>{FIELD_DATA.vietnam.transport100kmUsdPerT} USD/tonne</td>
                 <td>Nguyen et al. (2015)</td>
               </tr>
               <tr>
                 <td>Vietnam</td>
                 <td>Combined baling + transport</td>
                 <td>
-                  <strong>{FIELD_DATA.vietnam.combinedUsdPerT} USD/t</strong>
+                  <strong>{FIELD_DATA.vietnam.combinedUsdPerT} USD/tonne</strong>
                 </td>
                 <td>Nguyen et al. (2015)</td>
               </tr>
@@ -175,7 +186,8 @@ export default function Reports({ assessment, setActivePage }) {
                 <td>Vietnam</td>
                 <td>Collection-related emissions</td>
                 <td>
-                  {FIELD_DATA.vietnam.collectionEmissionsRange.join("–")} kg CO₂e/t
+                  {FIELD_DATA.vietnam.collectionEmissionsRange.join("–")} kg
+                  CO₂e/tonne DM
                 </td>
                 <td>Nguyen et al. (2016)</td>
               </tr>
@@ -193,16 +205,22 @@ export default function Reports({ assessment, setActivePage }) {
                 <td>{FIELD_DATA.vietnam.anGiang2026.openBurningPercent}%</td>
                 <td>An Giang Report (2026)</td>
               </tr>
+
+              {/* Thailand */}
               <tr>
                 <td>Thailand</td>
                 <td>Baled straw production cost</td>
-                <td>{FIELD_DATA.thailand.baledProductionCostThbPerBale} THB/bale</td>
+                <td>
+                  {FIELD_DATA.thailand.baledProductionCostThbPerBale} THB/bale
+                </td>
                 <td>Thai OAE (2024)</td>
               </tr>
               <tr>
                 <td>Thailand</td>
                 <td>Baled straw farm selling price</td>
-                <td>{FIELD_DATA.thailand.baledSellingPriceThbPerBale} THB/bale</td>
+                <td>
+                  {FIELD_DATA.thailand.baledSellingPriceThbPerBale} THB/bale
+                </td>
                 <td>Thai OAE (2024)</td>
               </tr>
               <tr>
@@ -218,11 +236,13 @@ export default function Reports({ assessment, setActivePage }) {
                 <td>Transport over 25 km (bales vs. pellets)</td>
                 <td>
                   {FIELD_DATA.thailand.transport25km.balesThbPerT} vs.{" "}
-                  {FIELD_DATA.thailand.transport25km.pelletsThbPerT} THB/t (
+                  {FIELD_DATA.thailand.transport25km.pelletsThbPerT} THB/tonne (
                   {FIELD_DATA.thailand.transport25km.ratioBalesVsPellets}×)
                 </td>
                 <td>Nakhon Sawan (2026)</td>
               </tr>
+
+              {/* South Korea */}
               <tr>
                 <td>South Korea</td>
                 <td>Collection excluding road transport</td>
@@ -243,9 +263,20 @@ export default function Reports({ assessment, setActivePage }) {
               </tr>
               <tr>
                 <td>South Korea</td>
+                <td>Goheung including transportation</td>
+                <td>
+                  {FIELD_DATA.southKorea.goheungInclRoadKrwPerBale.toLocaleString()}{" "}
+                  KRW/bale
+                </td>
+                <td>GIS Study (2026)</td>
+              </tr>
+              <tr>
+                <td>South Korea</td>
                 <td>Cost increase with road transport</td>
                 <td>
-                  <strong>{FIELD_DATA.southKorea.transportCostIncreasePercent}</strong>
+                  <strong>
+                    {FIELD_DATA.southKorea.transportCostIncreasePercent}
+                  </strong>
                 </td>
                 <td>GIS Study (2026)</td>
               </tr>
@@ -254,12 +285,24 @@ export default function Reports({ assessment, setActivePage }) {
         </div>
 
         <p className="disclaimer" style={{ marginTop: 14 }}>
-          * Statistics come from different regions, years, and research conditions and
-          should not be treated as directly comparable national averages.
+          * Statistics come from different regions, years, and research
+          conditions and should not be treated as directly comparable national
+          averages.
         </p>
       </section>
+
+      {/* === SCENARIO COMPARISON === */}
       <ScenarioReport assessment={assessment} />
-      <div style={{ marginTop: 18, display: "flex", gap: 12, flexWrap: "wrap" }}>
+
+      {/* === NAVIGATION === */}
+      <div
+        style={{
+          marginTop: 18,
+          display: "flex",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
         <button
           className="primary-button"
           onClick={() => setActivePage?.("optimization")}

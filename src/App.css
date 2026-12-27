@@ -124,16 +124,6 @@
   text-align: center;
 }
 
-.nav-badge {
-  margin-left: auto;
-  font-size: 9px;
-  padding: 2px 7px;
-  border-radius: 20px;
-  background: #1c323f;
-  color: #9bb3c0;
-  font-weight: 600;
-}
-
 .sidebar-footer {
   margin-top: auto;
   padding: 16px 12px 0;
@@ -152,6 +142,7 @@
   box-shadow: 0 0 10px var(--accent);
 }
 
+/* === MAIN AREA === */
 .main-area {
   flex: 1;
   min-width: 0;
@@ -232,6 +223,7 @@
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 26px;
+  flex-wrap: wrap;
 }
 
 .eyebrow {
@@ -267,6 +259,25 @@
   white-space: nowrap;
 }
 
+/* === COUNTRY SELECT DROPDOWN === */
+.page-heading select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: #fff;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.page-heading select:hover,
+.page-heading select:focus {
+  border-color: var(--accent);
+}
+
+/* === METRIC CARDS === */
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -338,10 +349,11 @@
 
 .metric-card strong {
   display: block;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 700;
   color: #fff;
   letter-spacing: -0.5px;
+  line-height: 1.25;
 }
 
 .metric-card span {
@@ -351,12 +363,14 @@
   color: var(--text-dim);
 }
 
+/* === CONTENT GRID === */
 .content-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 20px;
 }
 
+/* === PANELS === */
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -399,6 +413,7 @@
   white-space: nowrap;
 }
 
+/* === COMPOSITION / RATIO BARS === */
 .composition {
   display: flex;
   flex-direction: column;
@@ -472,6 +487,7 @@
   background: linear-gradient(90deg, #7350c9, #a882ff);
 }
 
+/* === INSIGHT BOX === */
 .insight-box {
   display: flex;
   gap: 12px;
@@ -502,6 +518,7 @@
   margin: 0;
 }
 
+/* === FORMS === */
 .form-panel {
   max-width: 100%;
 }
@@ -571,6 +588,7 @@
   margin-top: 10px;
 }
 
+/* === STATS & RECORD LISTS === */
 .simple-stat {
   display: flex;
   justify-content: space-between;
@@ -585,7 +603,7 @@
 .simple-stat strong {
   color: #fff;
   font-family: "JetBrains Mono", monospace;
-  font-size: 13.5px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -631,10 +649,12 @@
 .record-weight {
   margin-left: auto;
   font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--accent);
+  text-align: right;
 }
 
+/* === TABLES === */
 .table-wrap {
   overflow-x: auto;
   margin-top: 12px;
@@ -643,7 +663,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 th {
@@ -653,7 +673,7 @@ th {
   font-weight: 600;
   text-transform: uppercase;
   font-size: 10px;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.5px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -683,6 +703,7 @@ td input[type="number"]:focus {
   border-color: var(--border-focus);
 }
 
+/* === MAP & TRACKING === */
 .truck-map {
   width: 100%;
   height: 420px;
@@ -721,6 +742,7 @@ td input[type="number"]:focus {
   color: #7cc4ff;
 }
 
+/* === REPORT SUMMARY === */
 .report-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -749,6 +771,7 @@ td input[type="number"]:focus {
   font-family: "JetBrains Mono", monospace;
 }
 
+/* === DISCLAIMER === */
 .disclaimer {
   font-size: 11px;
   color: var(--text-dim);
@@ -756,6 +779,7 @@ td input[type="number"]:focus {
   margin: 14px 0 0;
 }
 
+/* === FOOTER === */
 .app-footer {
   padding: 0 34px 20px;
   font-size: 11px;
@@ -763,6 +787,7 @@ td input[type="number"]:focus {
   text-align: center;
 }
 
+/* === RESPONSIVE === */
 @media (max-width: 1150px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -782,7 +807,6 @@ td input[type="number"]:focus {
 
   .brand > div:last-child,
   .nav-caption,
-  .nav-badge,
   .sidebar-footer small {
     display: none;
   }

@@ -1,3 +1,4 @@
+// src/utils/carbonCalc.js
 import { EMISSION_FACTORS, PATHWAYS } from "../data/riceStrawData.js";
 
 const {
@@ -11,9 +12,9 @@ const {
 
 /**
  * 1. Open-field burning emissions (IPCC 2006 + AR6 GWP100)
- * Formula: (2.7 × 27.2) + (0.07 × 273) = 92.55 kg CO2e/tDM
- * Note: Biogenic CO2 (1515 kg/t) is reported separately and NOT added to CO2e.
- * @returns {number} kg CO2e per tonne of dry matter
+ * Formula: (2.7 × 27.2) + (0.07 × 273) = 92.55 kg CO2e/tonne DM
+ * Note: Biogenic CO2 (1515 kg/tonne DM) is reported separately and NOT added to CO2e.
+ * @returns {number} kg CO2e per tonne DM
  */
 export function calcBurningEmissions() {
   return BURNING_CH4 * GWP_CH4_NON_FOSSIL + BURNING_N2O * GWP_N2O;
@@ -25,7 +26,7 @@ export function calcBurningEmissions() {
  *       EF_i = EFc × SFw × SFp × SFo
  * Simplified assumption: SFw = 1, SFp = 1, ROA = 1.
  * @param {object} params - assessment input parameters
- * @returns {number} kg CO2e per tonne of dry matter
+ * @returns {number} kg CO2e per tonne DM
  */
 export function calcWetIncorporationEmissions(params = {}) {
   const {
@@ -49,20 +50,20 @@ export function calcWetIncorporationEmissions(params = {}) {
   // Total CH4 per hectare over the crop duration
   const ch4PerHa = EF_i * cropDurationDays; // kg CH4/ha
 
-  // Convert to per tonne of dry straw
-  const ch4PerTonne = ch4PerHa * hectaresPerTonne; // kg CH4/tDM
+  // Convert to per tonne DM
+  const ch4PerTonne = ch4PerHa * hectaresPerTonne; // kg CH4/tonne DM
 
   // Convert to CO2e
   return ch4PerTonne * GWP_CH4_NON_FOSSIL;
 }
 
 /**
- * 3. Transport emissions (round trip) — kg CO2e per tonne of dry matter
+ * 3. Transport emissions (round trip) — kg CO2e per tonne DM
  * Formula: 2 × distance × (fuel/100) × DIESEL_FACTOR / payload
  * @param {number} distanceKm - one-way distance (km)
  * @param {number} fuelPer100km - fuel consumption (L/100km)
- * @param {number} payloadTonnes - truck payload (tonnes)
- * @returns {number} kg CO2e/tDM
+ * @param {number} payloadTonnes - truck payload (tonne DM)
+ * @returns {number} kg CO2e/tonne DM
  */
 export function calcTransportEmissions(distanceKm, fuelPer100km, payloadTonnes) {
   const safePayload = Math.max(0.1, payloadTonnes);
@@ -104,16 +105,16 @@ export function calcNetSaving(params, pathway, baselineEmissions = null) {
       ? calcWetIncorporationEmissions(params)
       : calcBurningEmissions();
 
-  const { transport, collection, processing, totalEmissions } =
-    calcPathwayEmissions(params, pathway);
+  const { totalEmissions } = calcPathwayEmissions(params, pathway);
   const saving = baseline + pathway.avoided - totalEmissions;
 
-  return { saving, baseline, totalEmissions, transport, collection, processing };
+  return { saving, baseline, totalEmissions };
 }
 
 /**
  * 6. Dmax — maximum feasible transport distance (Net Saving = 0)
- * Solves for distance where: baseline + avoided - (collection + processing + transport) = 0
+ * Solves for distance where:
+ * baseline + avoided - (collection + processing + transport) = 0
  * @param {object} params - assessment input parameters
  * @param {object} pathway - best pathway
  * @param {number|null} baselineEmissions - optional override
@@ -163,7 +164,8 @@ export function suggestBestPathway(params) {
 /**
  * 8. Calculate all scenarios for tables and charts
  * @param {object} params - assessment input parameters
- * @returns {Array} list of scenarios with transport, collection, processing, saving, totalSavingTonnes
+ * @returns {Array} list of scenarios with transport, collection, processing,
+ * saving, and totalSavingTonnes (in tonne CO2e)
  */
 export function calcAllScenarios(params) {
   const baseline =
@@ -182,6 +184,8 @@ export function calcAllScenarios(params) {
       processing,
       totalEmissions,
       saving,
+      // saving is kg CO2e/tonne DM; totalStrawTonnes is tonne DM
+      // => total saving in kg CO2e, divided by 1000 to get tonne CO2e
       totalSavingTonnes: (saving * params.totalStrawTonnes) / 1000,
     };
   });

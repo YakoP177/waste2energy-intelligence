@@ -1,3 +1,4 @@
+// src/components/ScenarioReport.jsx
 import { useState, useEffect } from "react";
 import { PATHWAYS } from "../data/riceStrawData.js";
 import {
@@ -7,6 +8,7 @@ import {
 } from "../utils/carbonCalc.js";
 
 export default function ScenarioReport({ assessment }) {
+  // Fallback if called standalone
   const params = assessment || {
     totalStrawTonnes: 100,
     distanceKm: 20,
@@ -34,12 +36,12 @@ export default function ScenarioReport({ assessment }) {
   );
 
   const collection = params.collectionEmissions || 0;
+
   const rows = pathways.map((pathway) => {
     const processing = pathway.processing;
     const totalEmissions = collection + transport + processing;
     const saving = baseline + pathway.avoided - totalEmissions;
-    const totalSavingTonnes =
-      (saving * params.totalStrawTonnes) / 1000;
+    const totalSavingTonnes = (saving * params.totalStrawTonnes) / 1000;
 
     return {
       ...pathway,
@@ -79,12 +81,12 @@ export default function ScenarioReport({ assessment }) {
   function downloadCsv() {
     const header = [
       "Scenario",
-      "Transport (kg/tDM)",
-      "Collection (kg/tDM)",
-      "Processing (kg/tDM)",
-      "Total emissions (kg/tDM)",
-      "Net saving (kg/tDM)",
-      "Total saving (t CO2e)",
+      "Transport (kg CO2e/tonne DM)",
+      "Collection (kg CO2e/tonne DM)",
+      "Processing (kg CO2e/tonne DM)",
+      "Total emissions (kg CO2e/tonne DM)",
+      "Net saving (kg CO2e/tonne DM)",
+      "Total saving (tonne CO2e)",
     ];
 
     const csvLines = allRows.map((r) =>
@@ -112,16 +114,18 @@ export default function ScenarioReport({ assessment }) {
     <section className="panel" style={{ marginTop: 20 }}>
       <div className="panel-heading">
         <div>
-          <h2>Scenario Comparison: Open Burning vs. Valorization</h2>
+          <h2>Scenario Comparison: Baseline vs. Valorization</h2>
           <p>
-            Baseline ({params.baselineType === "wet_incorporation"
+            Baseline (
+            {params.baselineType === "wet_incorporation"
               ? "Wet incorporation"
               : "Open-field burning"}
-            ) = <strong>{baseline.toFixed(1)} kg CO₂e/tDM</strong> ·
-            Transport = {transport.toFixed(1)} kg CO₂e/tDM ·
-            Collection = {collection.toFixed(1)} kg CO₂e/tDM
+            ) = <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong> ·
+            Transport = {transport.toFixed(1)} kg CO₂e/tonne DM · Collection ={" "}
+            {collection.toFixed(1)} kg CO₂e/tonne DM
           </p>
         </div>
+        <span className="panel-tag">Subgroup B</span>
       </div>
 
       <div className="table-wrap">
@@ -129,12 +133,12 @@ export default function ScenarioReport({ assessment }) {
           <thead>
             <tr>
               <th>Scenario</th>
-              <th>Transport</th>
-              <th>Collection</th>
-              <th>Processing</th>
-              <th>Total Emissions</th>
-              <th>Net Saving (kg/t)</th>
-              <th>Total Saving (t CO₂e)</th>
+              <th>Transport (kg CO₂e/tonne DM)</th>
+              <th>Collection (kg CO₂e/tonne DM)</th>
+              <th>Processing (kg CO₂e/tonne DM)</th>
+              <th>Total Emissions (kg CO₂e/tonne DM)</th>
+              <th>Net Saving (kg CO₂e/tonne DM)</th>
+              <th>Total Saving (tonne CO₂e)</th>
             </tr>
           </thead>
           <tbody>
@@ -186,9 +190,10 @@ export default function ScenarioReport({ assessment }) {
       </div>
 
       <p className="disclaimer" style={{ marginTop: 14 }}>
-        * All results are in kg CO₂e per tonne of dry matter (tDM) unless
-        otherwise noted. Processing and Avoided values are illustrative from
-        Subgroup B and can be edited live in the Processing column.
+        * All emission results are in kg CO₂e per tonne of dry matter (tonne DM).
+        Total savings are in tonne CO₂e. Processing and Avoided values are
+        illustrative from Subgroup B and can be edited live in the Processing
+        column.
       </p>
 
       <div style={{ marginTop: 16 }}>

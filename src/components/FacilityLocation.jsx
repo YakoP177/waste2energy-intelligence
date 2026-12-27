@@ -1,3 +1,5 @@
+// src/components/FacilityLocation.jsx
+import { useState, useEffect } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -7,13 +9,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-
-const wasteSources = [
-  { id: "D1", name: "District 1", wasteTons: 32, position: [10.7769, 106.7009] },
-  { id: "D7", name: "District 7", wasteTons: 24.5, position: [10.7376, 106.7218] },
-  { id: "TD", name: "Thu Duc City", wasteTons: 41, position: [10.8231, 106.6297] },
-  { id: "D5", name: "District 5", wasteTons: 18, position: [10.754, 106.663] },
-];
+import { COUNTRY_DATA } from "../data/riceStrawData.js";
 
 function AddSite({ onAdd }) {
   useMapEvents({
@@ -26,14 +22,17 @@ function calculateDistanceKm(pointA, pointB) {
   const toRadians = (degrees) => (degrees * Math.PI) / 180;
   const [lat1, lon1] = pointA;
   const [lat2, lon2] = pointB;
+
   const earthRadiusKm = 6371;
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
+
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRadians(lat1)) *
       Math.cos(toRadians(lat2)) *
       Math.sin(dLon / 2) ** 2;
+
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -41,110 +40,170 @@ export default function FacilityLocation({
   facilityState,
   setFacilityState,
   assessment,
+  selectedCountry = "vietnam",
+  setSelectedCountry,
 }) {
-  const { candidates, roadFactor } = facilityState;
+  const [localCountry, setLocalCountry] = useState("vietnam");
+  const [localCandidates, setLocalCandidates] = useState(
+    COUNTRY_DATA.vietnam.candidates
+  );
+  const [localRoadFactor, setLocalRoadFactor] = useState(1.3);
+
+  const activeCountryKey = setSelectedCountry ? selectedCountry : localCountry;
+  const setActiveCountry = setSelectedCountry || setLocalCountry;
+
+  const country = COUNTRY_DATA[activeCountryKey] || COUNTRY_DATA.vietnam;
+  const wasteSources = country.wasteSources;
+
+  const activeCandidates = facilityState?.candidates ?? localCandidates;
+  const activeRoadFactor = facilityState?.roadFactor ?? localRoadFactor;
+
+  // When country changes, reset candidates and road factor to that country's defaults
+  useEffect(() => {
+    if (facilityState && setFacilityState) {
+      setFacilityState({
+        roadFactor: 1.3,
+        candidates: COUNTRY_DATA[activeCountryKey]?.candidates || [],
+      });
+    } else {
+      setLocalCandidates(COUNTRY_DATA[activeCountryKey]?.candidates || []);
+      setLocalRoadFactor(1.3);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCountryKey]);
 
   function setCandidates(updater) {
-    setFacilityState((prev) => ({
-      ...prev,
-      candidates:
-        typeof updater === "function" ? updater(prev.candidates) : updater,
-    }));
+    if (setFacilityState) {
+      setFacilityState((prev) => ({
+        ...prev,
+        candidates:
+          typeof updater === "function" ? updater(prev.candidates) : updater,
+      }));
+    } else {
+      setLocalCandidates((prev) =>
+        typeof updater === "function" ? updater(prev) : updater
+      );
+    }
   }
 
   function setRoadFactor(value) {
-    setFacilityState((prev) => ({ ...prev, roadFactor: value }));
+    if (setFacilityState) {
+      setFacilityState((prev) => ({ ...prev, roadFactor: value }));
+    } else {
+      setLocalRoadFactor(value);
+    }
   }
 
-  const results = candidates
+  const results = activeCandidates
     .map((candidate) => {
       const totalTonneKm = wasteSources.reduce((sum, source) => {
         const distance = calculateDistanceKm(source.position, candidate.position);
-        return sum + source.wasteTons * distance * roadFactor;
+        return sum + source.wasteTons * distance * activeRoadFactor;
       }, 0);
       return { ...candidate, totalTonneKm };
     })
     .sort((a, b) => a.totalTonneKm - b.totalTonneKm);
 
   const bestCandidate = results[0];
-  const avgDistanceToBest = wasteSources.reduce((sum, source) => {
-    if (!bestCandidate) return sum;
-    return (
-      sum +
-      calculateDistanceKm(source.position, bestCandidate.position) * roadFactor
-    );
-  }, 0) / wasteSources.length;
 
+  // Average distance from waste sources to the best candidate
+  const avgDistanceToBest =
+    wasteSources.reduce((sum, source) => {
+      if (!bestCandidate) return sum;
+      return (
+        sum +
+        calculateDistanceKm(source.position, bestCandidate.position) *
+          activeRoadFactor
+      );
+    }, 0) / Math.max(1, wasteSources.length);
+
+  // Estimated transport emissions per tonne DM
   const transportPerTonne =
-    (2 *
-      avgDistanceToBest *
-      (assessment.fuelConsumption / 100) *
-      2.5184) /
-    Math.max(0.1, assessment.payloadTonnes);
+    assessment != null
+      ? (2 *
+          avgDistanceToBest *
+          (assessment.fuelConsumption / 100) *
+          2.5184) /
+        Math.max(0.1, assessment.payloadTonnes)
+      : 0;
 
   function resetCandidates() {
-    setFacilityState({
-      roadFactor: 1.3,
-      candidates: [
-        { id: "A", name: "Option A", position: [10.7, 106.65] },
-        { id: "B", name: "Option B", position: [10.78, 106.68] },
-        { id: "C", name: "Option C", position: [10.74, 106.61] },
-      ],
-    });
+    setCandidates(country.candidates);
+    setRoadFactor(1.3);
   }
+
+  const totalWaste = wasteSources.reduce((s, w) => s + w.wasteTons, 0);
 
   return (
     <>
+      {/* === HEADING WITH COUNTRY SELECTOR === */}
       <div className="page-heading">
         <div>
-          <p className="eyebrow">FACILITY LOCATION ANALYSIS</p>
+          <p className="eyebrow">FACILITY LOCATION · OPTIMIZATION</p>
           <h1>Facility Location Optimization</h1>
           <p className="subheading">
-            Rank candidate sites by total tonne-km and estimate transport
-            emissions
+            Rank candidate sites by total tonne·km · {country.region}
           </p>
         </div>
-        <span className="date-chip">Simulated data · HCMC</span>
+
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <select
+            value={activeCountryKey}
+            onChange={(e) => setActiveCountry(e.target.value)}
+            style={{
+              padding: "8px 12px",
+              borderRadius: 8,
+              border: "1px solid #223542",
+              background: "#0d171e",
+              color: "#fff",
+              fontSize: 12,
+            }}
+          >
+            <option value="vietnam">Vietnam · HCMC</option>
+            <option value="thailand">Thailand · Nakhon Sawan</option>
+            <option value="southkorea">South Korea · Naju/Goheung</option>
+          </select>
+          <span className="date-chip">Simulated data</span>
+        </div>
       </div>
 
+      {/* === KPI CARDS === */}
       <div className="metric-grid">
         <div className="metric-card">
           <div className="metric-icon green">🏆</div>
           <p>Best-Ranked Site</p>
           <strong>{bestCandidate?.name || "—"}</strong>
-          <span>Lowest total tonne-km</span>
+          <span>Lowest total tonne·km</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon blue">📦</div>
           <p>Total Waste Sources</p>
           <strong>{wasteSources.length}</strong>
-          <span>
-            Total{" "}
-            {wasteSources.reduce((s, w) => s + w.wasteTons, 0).toFixed(1)} t
-          </span>
+          <span>Total {totalWaste.toFixed(1)} tonne DM</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon orange">📍</div>
           <p>Candidate Sites</p>
-          <strong>{candidates.length}</strong>
+          <strong>{activeCandidates.length}</strong>
           <span>Click map to add</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon purple">🛣️</div>
           <p>Avg Transport to Best</p>
-          <strong>{transportPerTonne.toFixed(1)} kg/t</strong>
-          <span>kg CO₂e/tDM (estimated)</span>
+          <strong>{transportPerTonne.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <span>Estimated transport emissions</span>
         </div>
       </div>
 
+      {/* === SITE COMPARISON TABLE === */}
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Site Comparison</h2>
-            <p>Ranked by total tonne-km (lower = less transport work)</p>
+            <h2>Site Comparison — {country.label}</h2>
+            <p>Ranked by total tonne·km (lower = less transport work)</p>
           </div>
           <button className="text-button" onClick={resetCandidates}>
             Reset defaults ↺
@@ -166,10 +225,8 @@ export default function FacilityLocation({
             type="number"
             min="1"
             step="0.1"
-            value={roadFactor}
-            onChange={(e) =>
-              setRoadFactor(Math.max(1, Number(e.target.value)))
-            }
+            value={activeRoadFactor}
+            onChange={(e) => setRoadFactor(Math.max(1, Number(e.target.value)))}
             style={{
               padding: "8px 10px",
               borderRadius: 8,
@@ -188,8 +245,8 @@ export default function FacilityLocation({
                 <th>Rank</th>
                 <th>Site</th>
                 <th>Coordinates</th>
-                <th>Total Tonne-km</th>
-                <th>Avg distance to sources</th>
+                <th>Total (tonne·km)</th>
+                <th>Avg distance to sources (km)</th>
               </tr>
             </thead>
             <tbody>
@@ -199,15 +256,17 @@ export default function FacilityLocation({
                     (s, src) =>
                       s +
                       calculateDistanceKm(src.position, result.position) *
-                        roadFactor,
+                        activeRoadFactor,
                     0
-                  ) / wasteSources.length;
+                  ) / Math.max(1, wasteSources.length);
 
                 return (
                   <tr key={result.id}>
                     <td>
                       <strong
-                        style={{ color: index === 0 ? "#2ecc8f" : "#8299a6" }}
+                        style={{
+                          color: index === 0 ? "#2ecc8f" : "#8299a6",
+                        }}
                       >
                         #{index + 1}
                       </strong>
@@ -229,7 +288,7 @@ export default function FacilityLocation({
                         {result.totalTonneKm.toFixed(1)}
                       </strong>
                     </td>
-                    <td>{avgDist.toFixed(1)} km</td>
+                    <td>{avgDist.toFixed(1)}</td>
                   </tr>
                 );
               })}
@@ -238,23 +297,26 @@ export default function FacilityLocation({
         </div>
       </section>
 
+      {/* === MAP === */}
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Candidate Site Map</h2>
+            <h2>Candidate Site Map — {country.label}</h2>
             <p>
-              Green = waste sources · Red = candidate sites · Green highlight =
-              best-ranked · Click map to add a new candidate
+              Green markers = waste sources · Red markers = candidate sites ·
+              Best-ranked site highlighted in green · Click on the map to add a
+              new candidate
             </p>
           </div>
           <span className="panel-tag">Interactive</span>
         </div>
 
         <MapContainer
-          center={[10.77, 106.67]}
-          zoom={11}
+          center={country.center}
+          zoom={country.zoom}
           scrollWheelZoom={true}
           className="truck-map"
+          key={activeCountryKey}
         >
           <AddSite
             onAdd={(position) =>
@@ -273,6 +335,7 @@ export default function FacilityLocation({
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
+          {/* Waste sources (green) */}
           {wasteSources.map((source) => (
             <CircleMarker
               key={source.id}
@@ -287,11 +350,12 @@ export default function FacilityLocation({
               <Popup>
                 <strong>{source.name}</strong>
                 <br />
-                Simulated waste: {source.wasteTons} t
+                Simulated waste: {source.wasteTons} tonne DM
               </Popup>
             </CircleMarker>
           ))}
 
+          {/* Candidate sites (red, best in green) */}
           {results.map((candidate, index) => (
             <CircleMarker
               key={candidate.id}
@@ -309,11 +373,24 @@ export default function FacilityLocation({
               <Popup>
                 <strong>{candidate.name}</strong>
                 <br />
-                Total tonne-km: {candidate.totalTonneKm.toFixed(1)}
+                Total: {candidate.totalTonneKm.toFixed(1)} tonne·km
               </Popup>
             </CircleMarker>
           ))}
         </MapContainer>
+
+        <div className="insight-box" style={{ marginTop: 20 }}>
+          <span className="insight-icon">✦</span>
+          <div>
+            <strong>Model note</strong>
+            <p>
+              Uses straight-line (Haversine) distance × road factor on simulated
+              coordinates. It excludes actual road routing, land price, zoning
+              rules, and environmental limits, so it cannot support a real
+              siting decision.
+            </p>
+          </div>
+        </div>
       </section>
     </>
   );

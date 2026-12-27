@@ -1,3 +1,4 @@
+// src/components/Assessment.jsx
 import { useState } from "react";
 import {
   calcBurningEmissions,
@@ -7,8 +8,14 @@ import {
   calcTransportEmissions,
 } from "../utils/carbonCalc.js";
 
-export default function Assessment({ assessment, updateAssessment, setActivePage }) {
+export default function Assessment({
+  assessment,
+  updateAssessment,
+  setActivePage,
+}) {
   const [saved, setSaved] = useState(false);
+
+  // Live preview calculations
   const baseline =
     assessment.baselineType === "wet_incorporation"
       ? calcWetIncorporationEmissions(assessment)
@@ -22,32 +29,36 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
     assessment.payloadTonnes
   );
 
-  const handleSubmit = (e) => {
+  function handleSubmit(e) {
     e.preventDefault();
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
-  };
+  }
 
   return (
     <>
+      {/* === HEADING === */}
       <div className="page-heading">
         <div>
-          <p className="eyebrow">WASTE ASSESSMENT</p>
+          <p className="eyebrow">WASTE ASSESSMENT · INPUT</p>
           <h1>Rice Straw Assessment Input</h1>
           <p className="subheading">
-            Enter rice straw parameters for LCA/Carbon modeling and AI pathway suggestions
+            Enter rice straw parameters for LCA/Carbon modeling and AI pathway
+            suggestions (Subgroup B)
           </p>
         </div>
         <span className="date-chip">IPCC 2006 / 2019 · AR6 GWP100</span>
       </div>
 
       <div className="content-grid">
+        {/* === INPUT FORM === */}
         <section className="panel form-panel">
           <div className="panel-heading">
             <div>
               <h2>Input Parameters</h2>
               <p>
-                These values automatically update Dashboard, Optimization, and Reports.
+                These values automatically update Dashboard, Optimization, and
+                Reports.
               </p>
             </div>
             <span className="panel-tag">Live</span>
@@ -56,7 +67,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
           <form className="waste-form" onSubmit={handleSubmit}>
             <div className="form-grid">
               <label>
-                Total dry straw (tDM)
+                Total dry straw (tonne DM)
                 <input
                   type="number"
                   min="0"
@@ -113,7 +124,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
               </label>
 
               <label>
-                Collection emissions (kg CO₂e/tDM)
+                Collection emissions (kg CO₂e/tonne DM)
                 <input
                   type="number"
                   min="0"
@@ -139,7 +150,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
               </label>
 
               <label>
-                Truck payload (tonnes)
+                Truck payload (tonne DM)
                 <input
                   type="number"
                   min="0.1"
@@ -151,6 +162,8 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
                 />
               </label>
             </div>
+
+            {/* === EXTRA PARAMETERS FOR WET INCORPORATION === */}
             {assessment.baselineType === "wet_incorporation" && (
               <div
                 style={{
@@ -173,7 +186,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
                 </p>
                 <div className="form-grid">
                   <label>
-                    Days before cultivation (straw incorporation)
+                    Days before cultivation
                     <input
                       type="number"
                       min="0"
@@ -202,7 +215,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
                   </label>
 
                   <label>
-                    Hectares per tonne (ha/tDM)
+                    Spread area (ha/tonne DM)
                     <input
                       type="number"
                       min="0.01"
@@ -236,6 +249,8 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
             </div>
           </form>
         </section>
+
+        {/* === LIVE PREVIEW === */}
         <section className="panel">
           <div className="panel-heading">
             <div>
@@ -247,7 +262,7 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
 
           <div className="simple-stat">
             <span>Baseline Emissions</span>
-            <strong>{baseline.toFixed(1)} kg CO₂e/tDM</strong>
+            <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>
           </div>
 
           <div className="simple-stat">
@@ -256,14 +271,15 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
           </div>
 
           <div className="simple-stat">
-            <span>Net CO₂e Saving (per tonne)</span>
-            <strong>{best.saving.toFixed(1)} kg/tDM</strong>
+            <span>Net CO₂e Saving (per tonne DM)</span>
+            <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>
           </div>
 
           <div className="simple-stat">
             <span>Total Net Saving</span>
             <strong>
-              {((best.saving * assessment.totalStrawTonnes) / 1000).toFixed(1)} t CO₂e
+              {((best.saving * assessment.totalStrawTonnes) / 1000).toFixed(1)}{" "}
+              tonne CO₂e
             </strong>
           </div>
 
@@ -274,18 +290,22 @@ export default function Assessment({ assessment, updateAssessment, setActivePage
 
           <div className="simple-stat">
             <span>Transport Emissions</span>
-            <strong>{transport.toFixed(1)} kg CO₂e/tDM</strong>
+            <strong>{transport.toFixed(1)} kg CO₂e/tonne DM</strong>
           </div>
 
           <div className="insight-box">
             <span className="insight-icon">✦</span>
             <div>
-              <strong>Insight</strong>
+              <strong>Subgroup B Insight</strong>
               <p>
-                At a transport distance of {assessment.distanceKm} km and payload of{" "}
-                {assessment.payloadTonnes} t, the <strong>{best.name}</strong>{" "}
-                pathway delivers the highest net savings. The maximum feasible
-                transport distance (Dmax) is <strong>{dmax.toFixed(1)} km</strong>.
+                At a transport distance of{" "}
+                <strong>{assessment.distanceKm} km</strong> and payload of{" "}
+                <strong>{assessment.payloadTonnes} tonne DM</strong>, the{" "}
+                <strong>{best.name}</strong> pathway delivers the highest net
+                saving at{" "}
+                <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>. The
+                maximum feasible transport distance (Dmax) is{" "}
+                <strong>{dmax.toFixed(1)} km</strong>.
               </p>
             </div>
           </div>

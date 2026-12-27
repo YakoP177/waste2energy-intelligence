@@ -7,48 +7,54 @@ import Production from "./components/Production.jsx";
 import Reports from "./components/Reports.jsx";
 import TruckTracking from "./components/TruckTracking.jsx";
 import FacilityLocation from "./components/FacilityLocation.jsx";
-import { INITIAL_ASSESSMENT } from "./data/riceStrawData.js";
+import { INITIAL_ASSESSMENT, COUNTRY_DATA } from "./data/riceStrawData.js";
 
 const menuItems = [
-  { id: "dashboard", label: "Overview", icon: "▦", owner: "", section: "LCA & AI" },
-  { id: "assessment", label: "Waste assessment", icon: "♧", owner: "", section: "LCA & AI" },
-  { id: "optimization", label: "Utilization analysis", icon: "⚙", owner: "", section: "LCA & AI" },
-  { id: "production", label: "Production results", icon: "▤", owner: "", section: "LCA & AI" },
-  { id: "reports", label: "Reports", icon: "▧", owner: "", section: "Maps & Reports" },
-  { id: "tracking", label: "Truck tracking", icon: "🚚", owner: "", section: "Maps & Reports" },
-  { id: "locationOptimization", label: "Facility location", icon: "📍", owner: "", section: "Maps & Reports" },
+  { id: "dashboard", label: "Overview", icon: "▦", section: "LCA & Carbon Core" },
+  { id: "assessment", label: "Waste assessment", icon: "♧", section: "LCA & Carbon Core" },
+  { id: "optimization", label: "Utilization analysis", icon: "⚙", section: "LCA & Carbon Core" },
+  { id: "production", label: "Production results", icon: "▤", section: "LCA & Carbon Core" },
+  { id: "reports", label: "Reports", icon: "▧", section: "Maps & Reporting" },
+  { id: "tracking", label: "Truck tracking", icon: "🚚", section: "Maps & Reporting" },
+  { id: "locationOptimization", label: "Facility location", icon: "📍", section: "Maps & Reporting" },
 ];
 
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [assessment, setAssessment] = useState(INITIAL_ASSESSMENT);
+  const [selectedCountry, setSelectedCountry] = useState("vietnam");
+
+  // Shared state for TruckTracking
   const [truckSimulation, setTruckSimulation] = useState({
     running: false,
     selectedTruckId: null,
   });
 
+  // Shared state for FacilityLocation
   const [facilityState, setFacilityState] = useState({
     roadFactor: 1.3,
-    candidates: [
-      { id: "A", name: "Option A", position: [10.7, 106.65] },
-      { id: "B", name: "Option B", position: [10.78, 106.68] },
-      { id: "C", name: "Option C", position: [10.74, 106.61] },
-    ],
+    candidates: COUNTRY_DATA.vietnam.candidates,
   });
 
   function updateAssessment(key, value) {
     setAssessment((prev) => ({ ...prev, [key]: value }));
   }
 
+  // When switching country, reset facility candidates and truck selection
+  function handleCountryChange(countryKey) {
+    setSelectedCountry(countryKey);
+    setFacilityState({
+      roadFactor: 1.3,
+      candidates: COUNTRY_DATA[countryKey]?.candidates || [],
+    });
+    setTruckSimulation({ running: false, selectedTruckId: null });
+  }
+
   function renderPage() {
     switch (activePage) {
       case "dashboard":
-        return (
-          <Dashboard
-            assessment={assessment}
-            setActivePage={setActivePage}
-          />
-        );
+        return <Dashboard assessment={assessment} setActivePage={setActivePage} />;
+
       case "assessment":
         return (
           <Assessment
@@ -57,53 +63,50 @@ export default function App() {
             setActivePage={setActivePage}
           />
         );
+
       case "optimization":
-        return (
-          <Optimization
-            assessment={assessment}
-            setActivePage={setActivePage}
-          />
-        );
+        return <Optimization assessment={assessment} setActivePage={setActivePage} />;
+
       case "production":
-        return (
-          <Production
-            assessment={assessment}
-            setActivePage={setActivePage}
-          />
-        );
+        return <Production assessment={assessment} setActivePage={setActivePage} />;
+
       case "reports":
-        return (
-          <Reports
-            assessment={assessment}
-            setActivePage={setActivePage}
-          />
-        );
+        return <Reports assessment={assessment} setActivePage={setActivePage} />;
+
       case "tracking":
         return (
           <TruckTracking
             truckSimulation={truckSimulation}
             setTruckSimulation={setTruckSimulation}
+            selectedCountry={selectedCountry}
+            setSelectedCountry={handleCountryChange}
             setActivePage={setActivePage}
           />
         );
+
       case "locationOptimization":
         return (
           <FacilityLocation
             facilityState={facilityState}
             setFacilityState={setFacilityState}
             assessment={assessment}
+            selectedCountry={selectedCountry}
+            setSelectedCountry={handleCountryChange}
+            setActivePage={setActivePage}
           />
         );
+
       default:
         return <Dashboard assessment={assessment} setActivePage={setActivePage} />;
     }
   }
 
-  const khanhItems = menuItems.filter((i) => i.section === "LCA & AI");
-  const khiemItems = menuItems.filter((i) => i.section === "Maps & Reports");
+  const coreItems = menuItems.filter((i) => i.section === "LCA & Carbon Core");
+  const reportItems = menuItems.filter((i) => i.section === "Maps & Reporting");
 
   return (
     <div className="app-shell">
+      {/* === SIDEBAR === */}
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">W2E</div>
@@ -113,9 +116,9 @@ export default function App() {
           </div>
         </div>
 
-        <p className="nav-caption">LCA & AI</p>
+        <p className="nav-caption">LCA & Carbon Core</p>
         <nav>
-          {khanhItems.map((item) => (
+          {coreItems.map((item) => (
             <button
               key={item.id}
               className={`nav-item ${activePage === item.id ? "active" : ""}`}
@@ -123,16 +126,15 @@ export default function App() {
             >
               <span className="nav-icon">{item.icon}</span>
               {item.label}
-              <span className="nav-badge">{item.owner}</span>
             </button>
           ))}
         </nav>
 
         <p className="nav-caption" style={{ marginTop: 20 }}>
-          Maps & Reports
+          Maps & Reporting
         </p>
         <nav>
-          {khiemItems.map((item) => (
+          {reportItems.map((item) => (
             <button
               key={item.id}
               className={`nav-item ${activePage === item.id ? "active" : ""}`}
@@ -140,7 +142,6 @@ export default function App() {
             >
               <span className="nav-icon">{item.icon}</span>
               {item.label}
-              <span className="nav-badge">{item.owner}</span>
             </button>
           ))}
         </nav>
@@ -149,11 +150,12 @@ export default function App() {
           <span className="status-dot" />
           Prototype Live
           <small style={{ display: "block", marginTop: 4, marginLeft: 14 }}>
-            Team 07 · JDR
+            Team 07 · Subgroup A & B
           </small>
         </div>
       </aside>
 
+      {/* === MAIN AREA === */}
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumb">
@@ -163,7 +165,7 @@ export default function App() {
           <div className="topbar-right">
             <span className="team-badge">Team 07 · Hackathon 2026</span>
             <div className="user-chip">
-              <div className="user-avatar">JDR</div>
+              <div className="user-avatar">T</div>
               <span>Team 07</span>
             </div>
           </div>
