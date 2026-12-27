@@ -38,14 +38,14 @@ export default function Reports({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon green">🌾</div>
           <p>Total Straw</p>
-          <strong>{assessment.totalStrawTonnes} tonne DM</strong>
+          <strong>{assessment.totalStrawTonnes} tDM</strong>
           <span>Current assessment volume</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon blue">🔥</div>
           <p>Baseline Emissions</p>
-          <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong>
           <span>
             {assessment.baselineType === "wet_incorporation"
               ? "Wet incorporation"
@@ -63,8 +63,8 @@ export default function Reports({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon orange">📉</div>
           <p>Best Net Saving</p>
-          <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>
-          <span>Total: {totalNetSavingTonnes.toFixed(1)} tonne CO₂e</span>
+          <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>
+          <span>Total: {totalNetSavingTonnes.toFixed(1)} kgCO₂e</span>
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Total dry straw</td>
                 <td>{assessment.totalStrawTonnes}</td>
-                <td>tonne DM</td>
+                <td>tDM</td>
               </tr>
               <tr>
                 <td>Moisture content</td>
@@ -111,7 +111,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Collection emissions</td>
                 <td>{assessment.collectionEmissions}</td>
-                <td>kg CO₂e/tonne DM</td>
+                <td>kgCO₂e/tDM</td>
               </tr>
               <tr>
                 <td>Fuel consumption</td>
@@ -121,7 +121,7 @@ export default function Reports({ assessment, setActivePage }) {
               <tr>
                 <td>Truck payload</td>
                 <td>{assessment.payloadTonnes}</td>
-                <td>tonne DM</td>
+                <td>tDM</td>
               </tr>
               <tr>
                 <td>Baseline type</td>
@@ -187,7 +187,7 @@ export default function Reports({ assessment, setActivePage }) {
                 <td>Collection-related emissions</td>
                 <td>
                   {FIELD_DATA.vietnam.collectionEmissionsRange.join("–")} kg
-                  CO₂e/tonne DM
+                  CO₂e/tDM
                 </td>
                 <td>Nguyen et al. (2016)</td>
               </tr>

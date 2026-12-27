@@ -131,7 +131,7 @@ export default function Production({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon orange">📈</div>
           <p>AI Est. Net Saving</p>
-          <strong>{aiSaving} kg CO₂e/tonne DM</strong>
+          <strong>{aiSaving} kg CO₂e/tDM</strong>
           <span>AI-predicted carbon saving</span>
         </div>
       </div>
@@ -235,7 +235,7 @@ export default function Production({ assessment, setActivePage }) {
             </div>
             <div className="simple-stat">
               <span>Declared straw volume</span>
-              <strong>{assessment.totalStrawTonnes} tonne DM</strong>
+              <strong>{assessment.totalStrawTonnes} tDM</strong>
             </div>
 
             {!verification ? (
@@ -392,12 +392,12 @@ export default function Production({ assessment, setActivePage }) {
 
           <div className="simple-stat">
             <span>AI Estimated Net Saving</span>
-            <strong>{aiSaving} kg CO₂e/tonne DM</strong>
+            <strong>{aiSaving} kgCO₂e/tDM</strong>
           </div>
 
           <div className="simple-stat">
             <span>LCA Calculated Net Saving</span>
-            <strong>{lcaSaving.toFixed(1)} kg CO₂e/tonne DM</strong>
+            <strong>{lcaSaving.toFixed(1)} kgCO₂e/tDM</strong>
           </div>
 
           <div className="simple-stat">
@@ -408,13 +408,13 @@ export default function Production({ assessment, setActivePage }) {
               }}
             >
               {diff >= 0 ? "+" : ""}
-              {diff.toFixed(1)} kg CO₂e/tonne DM
+              {diff.toFixed(1)} kgCO₂e/tDM
             </strong>
           </div>
 
           <div className="simple-stat">
             <span>Current Baseline Emissions</span>
-            <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>
+            <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong>
           </div>
 
           <div className="insight-box">

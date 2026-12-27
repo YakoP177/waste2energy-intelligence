@@ -73,7 +73,7 @@ export default function Optimization({ assessment, setActivePage }) {
           {assessment.baselineType === "wet_incorporation"
             ? "Wet Incorporation"
             : "Open Burning"}{" "}
-          ({baseline.toFixed(1)} kg CO₂e/tonne DM)
+          ({baseline.toFixed(1)} kgCO₂e/tDM)
         </span>
       </div>
 
@@ -92,7 +92,7 @@ export default function Optimization({ assessment, setActivePage }) {
           <strong>
             {best.saving.toFixed(1)}
             <br />
-            kg CO₂e/tonne DM
+            kgCO₂e/tDM
           </strong>
           <span>Per tonne of dry straw</span>
         </div>
@@ -100,8 +100,8 @@ export default function Optimization({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon orange">🌍</div>
           <p>Total Net Saving</p>
-          <strong>{best.totalSavingTonnes.toFixed(1)} tonne CO₂e</strong>
-          <span>For {assessment.totalStrawTonnes} tonne DM</span>
+          <strong>{best.totalSavingTonnes.toFixed(1)} kgCO₂e</strong>
+          <span>For {assessment.totalStrawTonnes} tDM</span>
         </div>
 
         <div className="metric-card">
@@ -118,7 +118,7 @@ export default function Optimization({ assessment, setActivePage }) {
           <div>
             <h2>Optimal Pathway Recommendation</h2>
             <p>
-              Based on baseline {baseline.toFixed(1)} kg CO₂e/tonne DM and
+              Based on baseline {baseline.toFixed(1)} kg CO₂e/tDM and
               transport distance {assessment.distanceKm} km
             </p>
           </div>
@@ -137,15 +137,15 @@ export default function Optimization({ assessment, setActivePage }) {
         </div>
         <div className="simple-stat">
           <span>Transport emissions</span>
-          <strong>{best.transport.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <strong>{best.transport.toFixed(1)} kgCO₂e/tDM</strong>
         </div>
         <div className="simple-stat">
           <span>Total pathway emissions</span>
-          <strong>{best.totalEmissions.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <strong>{best.totalEmissions.toFixed(1)} kgCO₂e/tDM</strong>
         </div>
         <div className="simple-stat">
           <span>Avoided emissions credit</span>
-          <strong>+{best.avoided.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <strong>+{best.avoided.toFixed(1)} kgCO₂e/tDM</strong>
         </div>
 
         <div className="insight-box">
@@ -157,7 +157,7 @@ export default function Optimization({ assessment, setActivePage }) {
               <strong>{assessment.distanceKm} km</strong>, the{" "}
               <strong>{best.name}</strong> pathway delivers the highest net
               saving at{" "}
-              <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>. The
+              <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>. The
               maximum feasible distance (Dmax) is{" "}
               <strong>{dmax.toFixed(1)} km</strong> — beyond this threshold,
               transport emissions exceed the carbon benefit.
@@ -185,13 +185,13 @@ export default function Optimization({ assessment, setActivePage }) {
               <tr>
                 <th>Rank</th>
                 <th>Pathway</th>
-                <th>Transport (kg CO₂e/tonne DM)</th>
-                <th>Collection (kg CO₂e/tonne DM)</th>
-                <th>Processing (kg CO₂e/tonne DM)</th>
-                <th>Avoided (kg CO₂e/tonne DM)</th>
-                <th>Total Emissions (kg CO₂e/tonne DM)</th>
-                <th>Net Saving (kg CO₂e/tonne DM)</th>
-                <th>Total Saving (tonne CO₂e)</th>
+                <th>Transport (kg CO₂e/tDM)</th>
+                <th>Collection (kg CO₂e/tDM)</th>
+                <th>Processing (kg CO₂e/tDM)</th>
+                <th>Avoided (kg CO₂e/tDM)</th>
+                <th>Total Emissions (kg CO₂e/tDM)</th>
+                <th>Net Saving (kg CO₂e/tDM)</th>
+                <th>Total Saving (kgCO₂e)</th>
               </tr>
             </thead>
             <tbody>
@@ -254,8 +254,8 @@ export default function Optimization({ assessment, setActivePage }) {
 
         <p className="disclaimer" style={{ marginTop: 14 }}>
           * Transport emissions = 2 × distance × (fuel/100) × 2.5184 / payload.
-          All emissions are in kg CO₂e per tonne of dry matter (tonne DM).
-          Processing and Avoided are illustrative values from Subgroup B and can
+          All emissions are in kg CO₂e per tonne of dry matter (tDM).
+          Processing and Avoided are illustrative values and can
           be adjusted live.
         </p>
 

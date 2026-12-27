@@ -67,7 +67,7 @@ export default function Assessment({
           <form className="waste-form" onSubmit={handleSubmit}>
             <div className="form-grid">
               <label>
-                Total dry straw (tonne DM)
+                Total dry straw (tDM)
                 <input
                   type="number"
                   min="0"
@@ -124,7 +124,7 @@ export default function Assessment({
               </label>
 
               <label>
-                Collection emissions (kg CO₂e/tonne DM)
+                Collection emissions (kgCO₂e/tDM)
                 <input
                   type="number"
                   min="0"
@@ -150,7 +150,7 @@ export default function Assessment({
               </label>
 
               <label>
-                Truck payload (tonne DM)
+                Truck payload (tonne)
                 <input
                   type="number"
                   min="0.1"
@@ -215,7 +215,7 @@ export default function Assessment({
                   </label>
 
                   <label>
-                    Spread area (ha/tonne DM)
+                    Spread area (ha/tDM)
                     <input
                       type="number"
                       min="0.01"
@@ -262,7 +262,7 @@ export default function Assessment({
 
           <div className="simple-stat">
             <span>Baseline Emissions</span>
-            <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>
+            <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong>
           </div>
 
           <div className="simple-stat">
@@ -271,15 +271,15 @@ export default function Assessment({
           </div>
 
           <div className="simple-stat">
-            <span>Net CO₂e Saving (per tonne DM)</span>
-            <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>
+            <span>Net CO₂e Saving (per tDM)</span>
+            <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>
           </div>
 
           <div className="simple-stat">
             <span>Total Net Saving</span>
             <strong>
               {((best.saving * assessment.totalStrawTonnes) / 1000).toFixed(1)}{" "}
-              tonne CO₂e
+              kgCO₂e
             </strong>
           </div>
 
@@ -290,7 +290,7 @@ export default function Assessment({
 
           <div className="simple-stat">
             <span>Transport Emissions</span>
-            <strong>{transport.toFixed(1)} kg CO₂e/tonne DM</strong>
+            <strong>{transport.toFixed(1)} kgCO₂e/tDM</strong>
           </div>
 
           <div className="insight-box">
@@ -300,10 +300,10 @@ export default function Assessment({
               <p>
                 At a transport distance of{" "}
                 <strong>{assessment.distanceKm} km</strong> and payload of{" "}
-                <strong>{assessment.payloadTonnes} tonne DM</strong>, the{" "}
+                <strong>{assessment.payloadTonnes} tDM</strong>, the{" "}
                 <strong>{best.name}</strong> pathway delivers the highest net
                 saving at{" "}
-                <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>. The
+                <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>. The
                 maximum feasible transport distance (Dmax) is{" "}
                 <strong>{dmax.toFixed(1)} km</strong>.
               </p>

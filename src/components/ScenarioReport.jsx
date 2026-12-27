@@ -81,12 +81,12 @@ export default function ScenarioReport({ assessment }) {
   function downloadCsv() {
     const header = [
       "Scenario",
-      "Transport (kg CO2e/tonne DM)",
-      "Collection (kg CO2e/tonne DM)",
-      "Processing (kg CO2e/tonne DM)",
-      "Total emissions (kg CO2e/tonne DM)",
-      "Net saving (kg CO2e/tonne DM)",
-      "Total saving (tonne CO2e)",
+      "Transport (kg CO2e/tDM)",
+      "Collection (kg CO2e/tDM)",
+      "Processing (kg CO2e/tDM)",
+      "Total emissions (kg CO2e/tDM)",
+      "Net saving (kg CO2e/tDM)",
+      "Total saving (kgCO2e)",
     ];
 
     const csvLines = allRows.map((r) =>
@@ -120,12 +120,11 @@ export default function ScenarioReport({ assessment }) {
             {params.baselineType === "wet_incorporation"
               ? "Wet incorporation"
               : "Open-field burning"}
-            ) = <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong> ·
-            Transport = {transport.toFixed(1)} kg CO₂e/tonne DM · Collection ={" "}
-            {collection.toFixed(1)} kg CO₂e/tonne DM
+            ) = <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong> ·
+            Transport = {transport.toFixed(1)} kgCO₂e/tDM · Collection ={" "}
+            {collection.toFixed(1)} kgCO₂e/tDM
           </p>
         </div>
-        <span className="panel-tag">Subgroup B</span>
       </div>
 
       <div className="table-wrap">
@@ -133,12 +132,12 @@ export default function ScenarioReport({ assessment }) {
           <thead>
             <tr>
               <th>Scenario</th>
-              <th>Transport (kg CO₂e/tonne DM)</th>
-              <th>Collection (kg CO₂e/tonne DM)</th>
-              <th>Processing (kg CO₂e/tonne DM)</th>
-              <th>Total Emissions (kg CO₂e/tonne DM)</th>
-              <th>Net Saving (kg CO₂e/tonne DM)</th>
-              <th>Total Saving (tonne CO₂e)</th>
+              <th>Transport (kgCO₂e/tDM)</th>
+              <th>Collection (kgCO₂e/tDM)</th>
+              <th>Processing (kgCO₂e/tDM)</th>
+              <th>Total Emissions (kgCO₂e/tDM)</th>
+              <th>Net Saving (kgCO₂e/tDM)</th>
+              <th>Total Saving (kgCO₂e)</th>
             </tr>
           </thead>
           <tbody>
@@ -190,9 +189,9 @@ export default function ScenarioReport({ assessment }) {
       </div>
 
       <p className="disclaimer" style={{ marginTop: 14 }}>
-        * All emission results are in kg CO₂e per tonne of dry matter (tonne DM).
-        Total savings are in tonne CO₂e. Processing and Avoided values are
-        illustrative from Subgroup B and can be edited live in the Processing
+        * All emission results are in kg CO₂e per tonne of dry matter (tDM).
+        Total savings are in kgCO₂e. Processing and Avoided values are
+        illustrative and can be edited live in the Processing
         column.
       </p>
 

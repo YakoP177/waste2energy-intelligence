@@ -60,7 +60,7 @@ export default function LiveTruck({ truck, end, restartKey = 0 }) {
       <Tooltip permanent>
         <strong>{truck.id}</strong>
         <br />
-        Load: {loadTonnes} tonne DM
+        Load: {loadTonnes} tDM
         <br />
         {arrived
           ? "Arrived at plant ✓"

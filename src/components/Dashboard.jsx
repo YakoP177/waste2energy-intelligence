@@ -40,7 +40,7 @@ export default function Dashboard({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon green">🌾</div>
           <p>Total Straw</p>
-          <strong>{assessment.totalStrawTonnes} tonne DM</strong>
+          <strong>{assessment.totalStrawTonnes} tDM</strong>
           <span>Dry matter tonnes</span>
         </div>
 
@@ -54,9 +54,9 @@ export default function Dashboard({ assessment, setActivePage }) {
         <div className="metric-card">
           <div className="metric-icon green">🌱</div>
           <p>Net CO₂e Savings</p>
-          <strong>{best.saving.toFixed(0)} kg CO₂e/tonne DM</strong>
+          <strong>{best.saving.toFixed(0)} kgCO₂e/tDM</strong>
           <span>
-            Best: {best.name} · Total {totalSavingTonnes.toFixed(1)} tonne CO₂e
+            Best: {best.name} · Total {totalSavingTonnes.toFixed(1)} t CO₂e
           </span>
         </div>
 
@@ -86,7 +86,7 @@ export default function Dashboard({ assessment, setActivePage }) {
           <div className="panel-heading">
             <div>
               <h2>Pathway Savings Ratio</h2>
-              <p>Net CO₂e savings per tonne DM — click a bar to open analysis</p>
+              <p>Net CO₂e savings per tDM — click a bar to open analysis</p>
             </div>
             <span className="panel-tag">Live</span>
           </div>
@@ -114,7 +114,7 @@ export default function Dashboard({ assessment, setActivePage }) {
                   <div className="composition-label">
                     <span className={`dot ${colorClass}-dot`} />
                     {s.name}
-                    <strong>{s.saving.toFixed(0)} kg CO₂e/tonne DM</strong>
+                    <strong>{s.saving.toFixed(0)} kgCO₂e/tDM</strong>
                   </div>
                   <div className="bar-track">
                     <div
@@ -136,9 +136,9 @@ export default function Dashboard({ assessment, setActivePage }) {
                 {assessment.baselineType === "wet_incorporation"
                   ? "Wet incorporation"
                   : "Open burning"}
-                ) = <strong>{baseline.toFixed(1)} kg CO₂e/tonne DM</strong>.
+                ) = <strong>{baseline.toFixed(1)} kgCO₂e/tDM</strong>.
                 Optimal pathway: <strong>{best.name}</strong> with net saving of{" "}
-                <strong>{best.saving.toFixed(1)} kg CO₂e/tonne DM</strong>.
+                <strong>{best.saving.toFixed(1)} kgCO₂e/tDM</strong>.
               </p>
             </div>
           </div>
@@ -167,7 +167,7 @@ export default function Dashboard({ assessment, setActivePage }) {
                 <span>Dry matter tonnes</span>
               </div>
               <strong className="record-weight">
-                {assessment.totalStrawTonnes} tonne DM
+                {assessment.totalStrawTonnes} tDM
               </strong>
             </div>
 
@@ -200,7 +200,7 @@ export default function Dashboard({ assessment, setActivePage }) {
                 <span>Tonnes per truck</span>
               </div>
               <strong className="record-weight">
-                {assessment.payloadTonnes} tonne DM
+                {assessment.payloadTonnes} tDM
               </strong>
             </div>
 
@@ -208,10 +208,10 @@ export default function Dashboard({ assessment, setActivePage }) {
               <div className="record-icon">🏭</div>
               <div className="record-info">
                 <strong>Collection Emissions</strong>
-                <span>kg CO₂e per tonne DM</span>
+                <span>kg CO₂e per tDM</span>
               </div>
               <strong className="record-weight">
-                {assessment.collectionEmissions} kg CO₂e/tonne DM
+                {assessment.collectionEmissions} kgCO₂e/tDM
               </strong>
             </div>
           </div>

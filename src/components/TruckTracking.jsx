@@ -113,7 +113,7 @@ export default function TruckTracking({
         <div className="metric-card">
           <div className="metric-icon orange">♻</div>
           <p>Total Load</p>
-          <strong>{totalWeightTonnes.toFixed(2)} tonne DM</strong>
+          <strong>{totalWeightTonnes.toFixed(2)} tDM</strong>
           <span>Across all trucks</span>
         </div>
       </div>
@@ -137,7 +137,7 @@ export default function TruckTracking({
                 <th>Truck ID</th>
                 <th>Origin</th>
                 <th>Waste Type</th>
-                <th>Load (tonne DM)</th>
+                <th>Load</th>
                 <th>Distance Left (km)</th>
                 <th>Speed (km/h)</th>
                 <th>ETA</th>
@@ -172,7 +172,7 @@ export default function TruckTracking({
                     </td>
                     <td>{truck.city}</td>
                     <td>{truck.waste}</td>
-                    <td>{loadTonnes.toFixed(2)} tonne DM</td>
+                    <td>{loadTonnes.toFixed(2)} tDM</td>
                     <td>{truck.distanceKm}</td>
                     <td>{truck.speedKmh}</td>
                     <td>
@@ -244,7 +244,7 @@ export default function TruckTracking({
               <span>
                 Load:{" "}
                 <strong>
-                  {(selectedTruck.weight / 1000).toFixed(2)} tonne DM
+                  {(selectedTruck.weight / 1000).toFixed(2)} tDM
                 </strong>
               </span>
             </div>

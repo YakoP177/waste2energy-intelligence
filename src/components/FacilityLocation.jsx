@@ -142,7 +142,7 @@ export default function FacilityLocation({
           <p className="eyebrow">FACILITY LOCATION · OPTIMIZATION</p>
           <h1>Facility Location Optimization</h1>
           <p className="subheading">
-            Rank candidate sites by total tonne·km · {country.region}
+            Rank candidate sites by total tonne/km · {country.region}
           </p>
         </div>
 
@@ -173,14 +173,14 @@ export default function FacilityLocation({
           <div className="metric-icon green">🏆</div>
           <p>Best-Ranked Site</p>
           <strong>{bestCandidate?.name || "—"}</strong>
-          <span>Lowest total tonne·km</span>
+          <span>Lowest total tonne/km</span>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon blue">📦</div>
           <p>Total Waste Sources</p>
           <strong>{wasteSources.length}</strong>
-          <span>Total {totalWaste.toFixed(1)} tonne DM</span>
+          <span>Total {totalWaste.toFixed(1)} tDM</span>
         </div>
 
         <div className="metric-card">
@@ -193,7 +193,7 @@ export default function FacilityLocation({
         <div className="metric-card">
           <div className="metric-icon purple">🛣️</div>
           <p>Avg Transport to Best</p>
-          <strong>{transportPerTonne.toFixed(1)} kg CO₂e/tonne DM</strong>
+          <strong>{transportPerTonne.toFixed(1)} kgCO₂e/tDM</strong>
           <span>Estimated transport emissions</span>
         </div>
       </div>
@@ -203,7 +203,7 @@ export default function FacilityLocation({
         <div className="panel-heading">
           <div>
             <h2>Site Comparison — {country.label}</h2>
-            <p>Ranked by total tonne·km (lower = less transport work)</p>
+            <p>Ranked by total tonne/km (lower = less transport work)</p>
           </div>
           <button className="text-button" onClick={resetCandidates}>
             Reset defaults ↺
@@ -245,7 +245,7 @@ export default function FacilityLocation({
                 <th>Rank</th>
                 <th>Site</th>
                 <th>Coordinates</th>
-                <th>Total (tonne·km)</th>
+                <th>Total (tonne/km)</th>
                 <th>Avg distance to sources (km)</th>
               </tr>
             </thead>
@@ -350,7 +350,7 @@ export default function FacilityLocation({
               <Popup>
                 <strong>{source.name}</strong>
                 <br />
-                Simulated waste: {source.wasteTons} tonne DM
+                Simulated waste: {source.wasteTons} tDM
               </Popup>
             </CircleMarker>
           ))}
@@ -373,7 +373,7 @@ export default function FacilityLocation({
               <Popup>
                 <strong>{candidate.name}</strong>
                 <br />
-                Total: {candidate.totalTonneKm.toFixed(1)} tonne·km
+                Total: {candidate.totalTonneKm.toFixed(1)} tonne/km
               </Popup>
             </CircleMarker>
           ))}
